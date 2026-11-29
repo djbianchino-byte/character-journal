@@ -49,10 +49,12 @@ export type DmEntity = {
 
 type CampaignDm = {
   live: boolean;
+  /** Sessions that have been run to the end. */
+  sessionsHeld: number;
   entities: DmEntity[];
 };
 
-const EMPTY: CampaignDm = { live: false, entities: [] };
+const EMPTY: CampaignDm = { live: false, sessionsHeld: 0, entities: [] };
 
 function initialFor(title: string) {
   return title.trim().charAt(0).toUpperCase() || '?';
@@ -154,7 +156,7 @@ function seedEntities(): DmEntity[] {
 }
 
 let state: Record<string, CampaignDm> = {
-  [campaign.id]: { live: false, entities: seedEntities() },
+  [campaign.id]: { live: false, sessionsHeld: 12, entities: seedEntities() },
 };
 const listeners = new Set<() => void>();
 
@@ -311,7 +313,10 @@ export function setEntityImage(campaignId: string, entityId: string, imageUri: s
 }
 
 export function setSessionLive(campaignId: string, live: boolean) {
-  update(campaignId, { ...currentFor(campaignId), live });
+  const current = currentFor(campaignId);
+  // Ending a live session counts it as held.
+  const ended = current.live && !live;
+  update(campaignId, { ...current, live, sessionsHeld: current.sessionsHeld + (ended ? 1 : 0) });
 }
 
 /** DM content for one campaign: its entities and whether a session is running. */

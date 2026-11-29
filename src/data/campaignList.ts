@@ -20,6 +20,8 @@ export type CampaignSummary = {
   playerCount: number;
   description: string;
   nextSession: NextSession;
+  /** ISO date the campaign was created. */
+  createdAt: string;
 };
 
 const CODE_CHARACTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -45,6 +47,7 @@ const initial: CampaignSummary[] = [
       time: campaign.nextSession.time,
       place: 'The Last Hearth',
     },
+    createdAt: '2025-09-14T19:00:00.000Z',
   },
 ];
 
@@ -91,6 +94,7 @@ export function addCampaign(code: string) {
       playerCount: 1,
       description: 'Joined with an invite code. The story will appear once the GM shares it.',
       nextSession: { month: '', day: '', time: '', place: '' },
+      createdAt: new Date().toISOString(),
     },
   ];
   emit();
@@ -110,6 +114,7 @@ export function createCampaign(input: { title: string; description: string; next
       playerCount: 0,
       description: input.description.trim() || 'No description yet.',
       nextSession: { month: '', day: '', time: input.nextSession.trim(), place: '' },
+      createdAt: new Date().toISOString(),
     },
   ];
   emit();

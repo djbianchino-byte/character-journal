@@ -7,6 +7,7 @@ import { AddFab } from '../../../components/AddFab';
 import { DmCreateSheet } from '../../../components/DmCreateSheet';
 import { DmPinSheet } from '../../../components/DmPinSheet';
 import { EntityCard } from '../../../components/EntityCard';
+import { EnvelopeIcon, PinIcon } from '../../../components/HeaderIcons';
 import { PaperCard } from '../../../components/PaperCard';
 import { PaperScreen } from '../../../components/PaperScreen';
 import { PartyRow } from '../../../components/PartyRow';
@@ -19,7 +20,6 @@ import {
   type NextSession,
 } from '../../../data/campaignList';
 import {
-  entityKindLabels,
   setSessionLive,
   togglePin,
   useDm,
@@ -53,7 +53,6 @@ export default function DmCampaignScreen() {
   const campaigns = useCampaigns();
   const item = campaigns.find(entry => entry.id === id);
   const dm = useDm(id);
-  const [pinnedOpen, setPinnedOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [pinSheet, setPinSheet] = useState(false);
 
@@ -106,14 +105,24 @@ export default function DmCampaignScreen() {
       title={item.title}
       onBack={leave}
       headerAction={
-        <Pressable
-          onPress={() => router.push(`/dm/${campaignId}/settings` as never)}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
-        >
-          <Text style={styles.gear}>⚙</Text>
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={() => setPinSheet(true)}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Pin something to campaign"
+          >
+            <PinIcon />
+          </Pressable>
+          <Pressable
+            onPress={() => router.push(`/dm/${campaignId}/info` as never)}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Campaign info"
+          >
+            <EnvelopeIcon />
+          </Pressable>
+        </View>
       }
       overlay={
         <>
@@ -141,62 +150,6 @@ export default function DmCampaignScreen() {
         </>
       }
     >
-      <PaperCard>
-        <View style={styles.pinnedHead}>
-          <Pressable
-            onPress={() => setPinnedOpen(open => !open)}
-            accessibilityRole="button"
-            accessibilityLabel="Pinned to campaign"
-            accessibilityState={{ expanded: pinnedOpen }}
-            style={styles.pinnedTitle}
-          >
-            <Text style={styles.pinnedLabel}>Pinned to campaign · {pinned.length}</Text>
-            <Text style={styles.chevron}>{pinnedOpen ? '▾' : '▸'}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setPinSheet(true)}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Pin something to campaign"
-          >
-            <Text style={styles.pinnedToggle}>+ Pin</Text>
-          </Pressable>
-        </View>
-
-        {pinnedOpen ? (
-          <View>
-            {pinned.length === 0 ? (
-              <Text style={styles.empty}>
-                Nothing is pinned yet. Pin a location, character, event or item to reveal it to players.
-              </Text>
-            ) : (
-              pinned.map((entity, index) => (
-                <View key={entity.id} style={[styles.pinRow, index === pinned.length - 1 && styles.pinRowLast]}>
-                  <Pressable
-                    onPress={() => openEntity(entity)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Open ${entity.title}`}
-                    style={styles.pinOpen}
-                  >
-                    <Text style={styles.pinKind}>{entityKindLabels[entity.kind]}</Text>
-                    <Text style={styles.pinTitle}>{entity.title}</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => togglePin(campaignId, entity.id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Unpin ${entity.title}`}
-                    hitSlop={8}
-                  >
-                    <Text style={styles.unpin}>Unpin</Text>
-                  </Pressable>
-                </View>
-              ))
-            )}
-
-          </View>
-        ) : null}
-      </PaperCard>
-
       <NextSessionCard campaignId={campaignId} session={item.nextSession} live={dm.live} />
 
       <View style={styles.gap}>
@@ -512,10 +465,10 @@ const styles = StyleSheet.create({
     marginTop: 10,
     gap: 6,
   },
-  gear: {
-    fontSize: 26,
-    lineHeight: 30,
-    color: colors.ink,
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
   },
   bodyHead: {
     flexDirection: 'row',
