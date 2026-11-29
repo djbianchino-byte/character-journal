@@ -24,10 +24,12 @@ type Props = {
   children: ReactNode;
   /** Fixed on top of the page, e.g. a floating button. Does not scroll. */
   overlay?: ReactNode;
+  /** Shown in the top right corner of the header, e.g. a settings icon. */
+  headerAction?: ReactNode;
 };
 
 /** Parchment page used by the onboarding screens, framed like the character sheet. */
-export function PaperScreen({ kicker, title, onBack, children, overlay }: Props) {
+export function PaperScreen({ kicker, title, onBack, children, overlay, headerAction }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const framed = Platform.OS === 'web' && width >= 560;
@@ -51,6 +53,7 @@ export function PaperScreen({ kicker, title, onBack, children, overlay }: Props)
               ) : null}
               <Text style={styles.kicker}>{kicker}</Text>
               <Text style={styles.title}>{title}</Text>
+              {headerAction ? <View style={styles.headerAction}>{headerAction}</View> : null}
             </View>
 
             <ScrollView
@@ -136,6 +139,11 @@ const styles = StyleSheet.create({
     lineHeight: 35,
     color: colors.ink,
     marginTop: 2,
+  },
+  headerAction: {
+    position: 'absolute',
+    top: 16,
+    right: 24,
   },
   content: {
     paddingHorizontal: 24,

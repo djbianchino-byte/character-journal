@@ -15,8 +15,8 @@ type Props = {
   onCreate: (kind: EntityKind) => void;
 };
 
-/** Opened from the floating +: choose a kind, then pin existing entries or create a new one. */
-export function DmAddSheet({ campaignId, entities, onClose, onCreate }: Props) {
+/** Opened from Pinned to campaign: choose a kind, then pin existing entries or create a new one. */
+export function DmPinSheet({ campaignId, entities, onClose, onCreate }: Props) {
   const [kind, setKind] = useState<EntityKind | null>(null);
 
   return (
@@ -31,7 +31,7 @@ export function DmAddSheet({ campaignId, entities, onClose, onCreate }: Props) {
       <View style={styles.sheet}>
         {kind === null ? (
           <>
-            <Text style={styles.heading}>Add to campaign</Text>
+            <Text style={styles.heading}>Pin to campaign</Text>
             {kinds.map((option, index) => (
               <Pressable
                 key={option}

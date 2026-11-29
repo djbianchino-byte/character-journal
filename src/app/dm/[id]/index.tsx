@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AddButton } from '../../../components/AddButton';
 import { AddFab } from '../../../components/AddFab';
-import { DmAddSheet } from '../../../components/DmAddSheet';
+import { DmCreateSheet } from '../../../components/DmCreateSheet';
+import { DmPinSheet } from '../../../components/DmPinSheet';
 import { EntityCard } from '../../../components/EntityCard';
 import { PaperCard } from '../../../components/PaperCard';
 import { PaperScreen } from '../../../components/PaperScreen';
@@ -17,7 +18,6 @@ import {
   useCampaigns,
   type NextSession,
 } from '../../../data/campaignList';
-import { inviteLink } from '../../../data/links';
 import {
   entityKindLabels,
   setSessionLive,
@@ -54,9 +54,8 @@ export default function DmCampaignScreen() {
   const item = campaigns.find(entry => entry.id === id);
   const dm = useDm(id);
   const [pinnedOpen, setPinnedOpen] = useState(false);
-  const [pinning, setPinning] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [pinSheet, setPinSheet] = useState(false);
 
   const active: DmTab = tabs.some(entry => entry.key === tab) ? (tab as DmTab) : 'campaign';
 
@@ -82,10 +81,8 @@ export default function DmCampaignScreen() {
   // The sample party belongs to The Ashen Crown only.
   const hasParty = campaignId === campaign.id;
   const pinned = dm.entities.filter(entry => entry.pinned);
-  const unpinned = dm.entities.filter(entry => !entry.pinned);
 
   function changeTab(next: DmTab) {
-    setPinning(false);
     router.setParams({ tab: next });
   }
 
@@ -103,30 +100,40 @@ export default function DmCampaignScreen() {
 
   const currentKind = tabKind[active];
 
-  async function shareInvite(code: string, title: string) {
-    const link = inviteLink(code);
-    try {
-      await Share.share({ message: `Join my campaign, ${title}, in Character Journal: ${link}` });
-    } catch {
-      Alert.alert('Invite link', link);
-    }
-  }
-
   return (
     <PaperScreen
       kicker="Dungeon master"
       title={item.title}
       onBack={leave}
+      headerAction={
+        <Pressable
+          onPress={() => router.push(`/dm/${campaignId}/settings` as never)}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+        >
+          <Text style={styles.gear}>⚙</Text>
+        </Pressable>
+      }
       overlay={
         <>
-          <AddFab onPress={() => setAdding(true)} />
-          {adding ? (
-            <DmAddSheet
+          <AddFab onPress={() => setCreating(true)} />
+          {creating ? (
+            <DmCreateSheet
+              onClose={() => setCreating(false)}
+              onPick={kind => {
+                setCreating(false);
+                addNew(kind);
+              }}
+            />
+          ) : null}
+          {pinSheet ? (
+            <DmPinSheet
               campaignId={campaignId}
               entities={dm.entities}
-              onClose={() => setAdding(false)}
+              onClose={() => setPinSheet(false)}
               onCreate={kind => {
-                setAdding(false);
+                setPinSheet(false);
                 addNew(kind, true);
               }}
             />
@@ -147,15 +154,12 @@ export default function DmCampaignScreen() {
             <Text style={styles.chevron}>{pinnedOpen ? '▾' : '▸'}</Text>
           </Pressable>
           <Pressable
-            onPress={() => {
-              setPinnedOpen(true);
-              setPinning(current => !current);
-            }}
+            onPress={() => setPinSheet(true)}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={pinning ? 'Done pinning' : 'Pin something to campaign'}
+            accessibilityLabel="Pin something to campaign"
           >
-            <Text style={styles.pinnedToggle}>{pinning ? 'Done' : '+ Pin'}</Text>
+            <Text style={styles.pinnedToggle}>+ Pin</Text>
           </Pressable>
         </View>
 
@@ -189,51 +193,6 @@ export default function DmCampaignScreen() {
               ))
             )}
 
-            {pinning ? (
-              unpinned.length === 0 ? (
-                <Text style={styles.empty}>Everything is already pinned.</Text>
-              ) : (
-                unpinned.map((entity, index) => (
-                  <Pressable
-                    key={entity.id}
-                    onPress={() => togglePin(campaignId, entity.id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Pin ${entity.title}`}
-                    style={[styles.pinRow, index === unpinned.length - 1 && styles.pinRowLast]}
-                  >
-                    <View style={styles.pinOpen}>
-                      <Text style={styles.pinKind}>{entityKindLabels[entity.kind]}</Text>
-                      <Text style={styles.pinTitle}>{entity.title}</Text>
-                    </View>
-                    <Text style={styles.pinAction}>Pin</Text>
-                  </Pressable>
-                ))
-              )
-            ) : null}
-          </View>
-        ) : null}
-      </PaperCard>
-
-      <PaperCard style={styles.gap}>
-        <Pressable
-          onPress={() => setSettingsOpen(open => !open)}
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
-          accessibilityState={{ expanded: settingsOpen }}
-          style={styles.pinnedHead}
-        >
-          <View style={styles.pinnedTitle}>
-            <Text style={styles.pinnedLabel}>Settings</Text>
-            <Text style={styles.chevron}>{settingsOpen ? '▾' : '▸'}</Text>
-          </View>
-        </Pressable>
-
-        {settingsOpen ? (
-          <View style={styles.settingsBody}>
-            <Text style={styles.fieldLabel}>Invite code</Text>
-            <Text style={styles.code}>{item.code}</Text>
-            <Text style={styles.body}>Players enter this code on the join screen, or open the invite link.</Text>
-            <AddButton label="Share invite link" primary onPress={() => shareInvite(item.code, item.title)} />
           </View>
         ) : null}
       </PaperCard>
@@ -552,6 +511,11 @@ const styles = StyleSheet.create({
   settingsBody: {
     marginTop: 10,
     gap: 6,
+  },
+  gear: {
+    fontSize: 26,
+    lineHeight: 30,
+    color: colors.ink,
   },
   bodyHead: {
     flexDirection: 'row',
