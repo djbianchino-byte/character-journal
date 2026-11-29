@@ -90,12 +90,10 @@ export default function CampaignInfoScreen() {
       </PaperCard>
 
       <PaperCard label="Written">
-        <View style={styles.grid}>
-          <Stat label="Locations" value={String(count('location'))} cell />
-          <Stat label="Characters" value={String(count('character'))} cell />
-          <Stat label="Events" value={String(count('event'))} cell />
-          <Stat label="Objects" value={String(count('item'))} cell />
-        </View>
+        <InfoRow label="Locations" value={String(count('location'))} />
+        <InfoRow label="Characters" value={String(count('character'))} />
+        <InfoRow label="Events" value={String(count('event'))} />
+        <InfoRow label="Objects" value={String(count('item'))} last />
       </PaperCard>
 
       <PaperCard label="Details">
@@ -112,13 +110,11 @@ type StatProps = {
   label: string;
   value: string;
   large?: boolean;
-  /** Fixed half-width cell inside a two-column grid. */
-  cell?: boolean;
 };
 
-function Stat({ label, value, large = false, cell = false }: StatProps) {
+function Stat({ label, value, large = false }: StatProps) {
   return (
-    <View style={[styles.stat, cell && styles.cell]}>
+    <View style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
       <Text style={[styles.statValue, large && styles.statValueLarge]} numberOfLines={1}>
         {value}
@@ -177,10 +173,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  cell: {
-    flex: 0,
-    width: '47%',
-  },
   statLabel: {
     fontFamily: fonts.body,
     fontSize: 9.5,
@@ -198,11 +190,5 @@ const styles = StyleSheet.create({
   statValueLarge: {
     fontSize: 34,
     lineHeight: 38,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: 12,
-    columnGap: 8,
   },
 });

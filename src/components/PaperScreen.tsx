@@ -52,7 +52,7 @@ export function PaperScreen({ kicker, title, onBack, children, overlay, headerAc
                 </Pressable>
               ) : null}
               <Text style={styles.kicker}>{kicker}</Text>
-              <Text style={styles.title}>{title}</Text>
+              <Text style={[styles.title, headerAction ? styles.titleWithAction : null]}>{title}</Text>
               {headerAction ? <View style={styles.headerAction}>{headerAction}</View> : null}
             </View>
 
@@ -144,6 +144,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 16,
     right: 24,
+  },
+  /** Keeps a long title clear of the header icons. */
+  titleWithAction: {
+    paddingRight: 76,
   },
   content: {
     paddingHorizontal: 24,
