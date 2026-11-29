@@ -1,5 +1,5 @@
 import { usePathname, useRouter } from 'expo-router';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Image,
   ImageBackground,
@@ -10,6 +10,8 @@ import {
   Text,
   View,
   useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,7 +21,7 @@ import { colors, fonts, radius, SHEET_WIDTH } from '../theme';
 import { AbilityStrip } from './AbilityStrip';
 import { DiceFab } from './DiceFab';
 import { GoldHeader } from './GoldHeader';
-import { setHeaderCompact } from './headerMode';
+import { setAbilityCollapsed, setHeaderCompact } from './headerMode';
 
 const paper = require('../../assets/ui/paper-texture.jpg');
 const bookIcon = require('../../assets/ui/rail-book.png');
@@ -49,9 +51,27 @@ export function SheetScaffold({ children, variant = 'page', active, journalSecti
   const journalOpen = journalSection !== undefined;
   const router = useRouter();
 
+  const [stripCollapsed, setStripCollapsed] = useState(false);
+  const collapsed = journalOpen && stripCollapsed;
+
   useEffect(() => {
     setHeaderCompact(journalOpen);
   }, [journalOpen]);
+
+  useEffect(() => {
+    setAbilityCollapsed(collapsed);
+  }, [collapsed]);
+
+  useEffect(() => () => setAbilityCollapsed(false), []);
+
+  // Collapses once the page has scrolled past the strip, and only reopens near the top.
+  function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (!journalOpen) {
+      return;
+    }
+    const y = event.nativeEvent.contentOffset.y;
+    setStripCollapsed(current => (current ? y > 12 : y > 40));
+  }
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -73,6 +93,7 @@ export function SheetScaffold({ children, variant = 'page', active, journalSecti
           <SafeAreaView edges={['top']} style={styles.safe}>
             <GoldHeader onBack={goBack} onEdit={onEdit} compact={journalOpen} />
             <AbilityStrip
+              collapsed={collapsed}
               onPress={() => (pathname === '/abilities' ? goBack() : router.push('/abilities' as never))}
             />
 
@@ -86,6 +107,8 @@ export function SheetScaffold({ children, variant = 'page', active, journalSecti
                 ]}
                 showsVerticalScrollIndicator={false}
                 contentInsetAdjustmentBehavior="never"
+                onScroll={onScroll}
+                scrollEventThrottle={16}
               >
                 {children}
               </ScrollView>

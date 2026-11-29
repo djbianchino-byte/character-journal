@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   abilityModifier,
@@ -6,41 +7,59 @@ import {
   formatModifier,
   useAbilityScores,
 } from '../data/abilitiesStore';
-import { colors, fonts } from '../theme';
+import { ABILITY_HEIGHT, colors, fonts } from '../theme';
 
 type Props = {
   onPress?: () => void;
+  /** Slides the strip away, e.g. once a journal page has been scrolled. */
+  collapsed?: boolean;
 };
 
 /** Six ability scores fixed below the banner, closing with an inked rule. */
-export function AbilityStrip({ onPress }: Props) {
+export function AbilityStrip({ onPress, collapsed = false }: Props) {
   const scores = useAbilityScores();
+  const [progress] = useState(() => new Animated.Value(collapsed ? 0 : 1));
+
+  useEffect(() => {
+    Animated.timing(progress, {
+      toValue: collapsed ? 0 : 1,
+      duration: 200,
+      useNativeDriver: false,
+    }).start();
+  }, [collapsed, progress]);
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="Open abilities and skills"
-      style={({ pressed }) => [styles.wrap, pressed && styles.pressed]}
+    <Animated.View
+      style={{
+        height: progress.interpolate({ inputRange: [0, 1], outputRange: [0, ABILITY_HEIGHT] }),
+        overflow: 'hidden',
+      }}
     >
-      <View style={styles.row}>
-        {abilityOrder.map(key => (
-          <View key={key} style={styles.item}>
-            <Text style={styles.label}>{key}</Text>
-            <Text style={styles.mod}>{formatModifier(abilityModifier(scores[key]))}</Text>
-            <Text style={styles.score}>{scores[key]}</Text>
-          </View>
-        ))}
-      </View>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel="Open abilities and skills"
+        style={({ pressed }) => [styles.wrap, pressed && styles.pressed]}
+      >
+        <View style={styles.row}>
+          {abilityOrder.map(key => (
+            <View key={key} style={styles.item}>
+              <Text style={styles.label}>{key}</Text>
+              <Text style={styles.mod}>{formatModifier(abilityModifier(scores[key]))}</Text>
+              <Text style={styles.score}>{scores[key]}</Text>
+            </View>
+          ))}
+        </View>
 
-      <View style={styles.ruleRow}>
-        <View style={styles.line} />
-        <Text style={styles.sideDiamond}>◆</Text>
-        <Text style={styles.diamond}>◆</Text>
-        <Text style={styles.sideDiamond}>◆</Text>
-        <View style={styles.line} />
-      </View>
-    </Pressable>
+        <View style={styles.ruleRow}>
+          <View style={styles.line} />
+          <Text style={styles.sideDiamond}>◆</Text>
+          <Text style={styles.diamond}>◆</Text>
+          <Text style={styles.sideDiamond}>◆</Text>
+          <View style={styles.line} />
+        </View>
+      </Pressable>
+    </Animated.View>
   );
 }
 
