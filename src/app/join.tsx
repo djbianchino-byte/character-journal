@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -22,8 +22,10 @@ function codeFromScan(data: string) {
 
 export default function JoinScreen() {
   const router = useRouter();
+  // Invite links open here with ?code=..., so the code is already filled in.
+  const params = useLocalSearchParams<{ code?: string }>();
   const [mode, setMode] = useState<Mode>('code');
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(typeof params.code === 'string' ? params.code : '');
   const [scanned, setScanned] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
 

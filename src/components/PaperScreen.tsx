@@ -22,10 +22,12 @@ type Props = {
   title: string;
   onBack?: () => void;
   children: ReactNode;
+  /** Fixed on top of the page, e.g. a floating button. Does not scroll. */
+  overlay?: ReactNode;
 };
 
 /** Parchment page used by the onboarding screens, framed like the character sheet. */
-export function PaperScreen({ kicker, title, onBack, children }: Props) {
+export function PaperScreen({ kicker, title, onBack, children, overlay }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const framed = Platform.OS === 'web' && width >= 560;
@@ -57,6 +59,12 @@ export function PaperScreen({ kicker, title, onBack, children }: Props) {
             >
               {children}
             </ScrollView>
+
+            {overlay ? (
+              <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+                {overlay}
+              </View>
+            ) : null}
           </SafeAreaView>
         </ImageBackground>
       </View>

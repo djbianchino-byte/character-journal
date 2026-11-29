@@ -1,13 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AddButton } from '../../../components/AddButton';
+import { AddFab } from '../../../components/AddFab';
+import { DmAddSheet } from '../../../components/DmAddSheet';
 import { EntityCard } from '../../../components/EntityCard';
 import { PaperCard } from '../../../components/PaperCard';
 import { PaperScreen } from '../../../components/PaperScreen';
 import { PartyRow } from '../../../components/PartyRow';
-import { PinToggle } from '../../../components/PinToggle';
 import { TabRow, type TabItem } from '../../../components/TabRow';
 import { campaign } from '../../../data/campaign';
 import {
@@ -16,6 +17,7 @@ import {
   useCampaigns,
   type NextSession,
 } from '../../../data/campaignList';
+import { inviteLink } from '../../../data/links';
 import {
   entityKindLabels,
   setSessionLive,
@@ -25,6 +27,8 @@ import {
   type EntityKind,
 } from '../../../data/dmStore';
 import { colors, fonts, radius } from '../../../theme';
+
+const quillIcon = require('../../../../assets/ui/icon-quill.png');
 
 type DmTab = 'campaign' | 'locations' | 'characters' | 'events' | 'items';
 
@@ -51,7 +55,8 @@ export default function DmCampaignScreen() {
   const dm = useDm(id);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [pinning, setPinning] = useState(false);
-  const [addStep, setAddStep] = useState<'kinds' | EntityKind | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const active: DmTab = tabs.some(entry => entry.key === tab) ? (tab as DmTab) : 'campaign';
 
@@ -98,8 +103,37 @@ export default function DmCampaignScreen() {
 
   const currentKind = tabKind[active];
 
+  async function shareInvite(code: string, title: string) {
+    const link = inviteLink(code);
+    try {
+      await Share.share({ message: `Join my campaign, ${title}, in Character Journal: ${link}` });
+    } catch {
+      Alert.alert('Invite link', link);
+    }
+  }
+
   return (
-    <PaperScreen kicker="Dungeon master" title={item.title} onBack={leave}>
+    <PaperScreen
+      kicker="Dungeon master"
+      title={item.title}
+      onBack={leave}
+      overlay={
+        <>
+          <AddFab onPress={() => setAdding(true)} />
+          {adding ? (
+            <DmAddSheet
+              campaignId={campaignId}
+              entities={dm.entities}
+              onClose={() => setAdding(false)}
+              onCreate={kind => {
+                setAdding(false);
+                addNew(kind, true);
+              }}
+            />
+          ) : null}
+        </>
+      }
+    >
       <PaperCard>
         <View style={styles.pinnedHead}>
           <Pressable
@@ -180,9 +214,28 @@ export default function DmCampaignScreen() {
         ) : null}
       </PaperCard>
 
-      <PaperCard label="Invite code" style={styles.gap}>
-        <Text style={styles.code}>{item.code}</Text>
-        <Text style={styles.body}>Players enter this code on the join screen to sit at your table.</Text>
+      <PaperCard style={styles.gap}>
+        <Pressable
+          onPress={() => setSettingsOpen(open => !open)}
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+          accessibilityState={{ expanded: settingsOpen }}
+          style={styles.pinnedHead}
+        >
+          <View style={styles.pinnedTitle}>
+            <Text style={styles.pinnedLabel}>Settings</Text>
+            <Text style={styles.chevron}>{settingsOpen ? '▾' : '▸'}</Text>
+          </View>
+        </Pressable>
+
+        {settingsOpen ? (
+          <View style={styles.settingsBody}>
+            <Text style={styles.fieldLabel}>Invite code</Text>
+            <Text style={styles.code}>{item.code}</Text>
+            <Text style={styles.body}>Players enter this code on the join screen, or open the invite link.</Text>
+            <AddButton label="Share invite link" primary onPress={() => shareInvite(item.code, item.title)} />
+          </View>
+        ) : null}
       </PaperCard>
 
       <NextSessionCard campaignId={campaignId} session={item.nextSession} live={dm.live} />
@@ -210,62 +263,6 @@ export default function DmCampaignScreen() {
                 />
               ))
             )}
-            <AddButton
-              label={addStep ? 'Close' : '+'}
-              primary={!addStep}
-              onPress={() => setAddStep(addStep ? null : 'kinds')}
-            />
-
-            {addStep === 'kinds' ? (
-              <PaperCard label="Add to campaign" style={styles.gap}>
-                {(['location', 'character', 'event', 'item'] as EntityKind[]).map((kind, index) => (
-                  <Pressable
-                    key={kind}
-                    onPress={() => setAddStep(kind)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Choose ${entityKindLabels[kind]}`}
-                    style={[styles.pinRow, index === 3 && styles.pinRowLast]}
-                  >
-                    <Text style={styles.pinTitle}>{entityKindLabels[kind]}</Text>
-                    <Text style={styles.chevron}>›</Text>
-                  </Pressable>
-                ))}
-              </PaperCard>
-            ) : null}
-
-            {addStep && addStep !== 'kinds' ? (
-              <PaperCard label={`${entityKindLabels[addStep]}s`} style={styles.gap}>
-                <Pressable
-                  onPress={() => setAddStep('kinds')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Back to kinds"
-                  style={styles.backLink}
-                >
-                  <Text style={styles.pinnedToggle}>‹ Back</Text>
-                </Pressable>
-
-                {listFor(addStep).length === 0 ? (
-                  <Text style={styles.empty}>None yet.</Text>
-                ) : (
-                  listFor(addStep).map((entity, index, all) => (
-                    <View key={entity.id} style={[styles.pickRow, index === all.length - 1 && styles.pinRowLast]}>
-                      <Text style={[styles.pinTitle, styles.pickTitle]} numberOfLines={1}>
-                        {entity.title}
-                      </Text>
-                      <PinToggle
-                        pinned={entity.pinned}
-                        onToggle={() => togglePin(campaignId, entity.id)}
-                        title={entity.title}
-                      />
-                    </View>
-                  ))
-                )}
-
-                <View style={styles.gap}>
-                  <AddButton label={`+ Create new ${entityKindLabels[addStep].toLowerCase()}`} onPress={() => addNew(addStep, true)} />
-                </View>
-              </PaperCard>
-            ) : null}
           </View>
         </View>
       ) : null}
@@ -302,10 +299,6 @@ export default function DmCampaignScreen() {
               />
             ))
           )}
-          <AddButton
-            label={`+ Add ${entityKindLabels[currentKind].toLowerCase()}`}
-            onPress={() => addNew(currentKind)}
-          />
         </View>
       ) : null}
     </PaperScreen>
@@ -319,7 +312,31 @@ type NextSessionCardProps = {
 };
 
 /** What players see for the next session: date, time and meeting place. The DM edits it here. */
+/** A collapsed "Next session" block that opens to the session details. */
 function NextSessionCard({ campaignId, session, live }: NextSessionCardProps) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <PaperCard style={styles.gap}>
+      <Pressable
+        onPress={() => setExpanded(open => !open)}
+        accessibilityRole="button"
+        accessibilityLabel="Next session"
+        accessibilityState={{ expanded }}
+        style={styles.pinnedHead}
+      >
+        <View style={styles.pinnedTitle}>
+          <Text style={styles.pinnedLabel}>Next session</Text>
+          <Text style={styles.chevron}>{expanded ? '▾' : '▸'}</Text>
+        </View>
+      </Pressable>
+
+      {expanded ? <NextSessionBody campaignId={campaignId} session={session} live={live} /> : null}
+    </PaperCard>
+  );
+}
+
+function NextSessionBody({ campaignId, session, live }: NextSessionCardProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<NextSession>(session);
 
@@ -334,12 +351,17 @@ function NextSessionCard({ campaignId, session, live }: NextSessionCardProps) {
   }
 
   return (
-    <PaperCard
-      label="Next session"
-      onAction={editing ? () => setEditing(false) : open}
-      actionLabel={editing ? 'Cancel editing next session' : 'Edit next session'}
-      style={styles.gap}
-    >
+    <View style={styles.settingsBody}>
+      <View style={styles.bodyHead}>
+        <Pressable
+          onPress={editing ? () => setEditing(false) : open}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={editing ? 'Cancel editing next session' : 'Edit next session'}
+        >
+          <Image source={quillIcon} style={styles.quill} resizeMode="contain" />
+        </Pressable>
+      </View>
       {editing ? (
         <View style={styles.sessionForm}>
           <View style={styles.sessionRow}>
@@ -416,7 +438,7 @@ function NextSessionCard({ campaignId, session, live }: NextSessionCardProps) {
         primary={!live}
         onPress={() => setSessionLive(campaignId, !live)}
       />
-    </PaperCard>
+    </View>
   );
 }
 
@@ -526,6 +548,18 @@ const styles = StyleSheet.create({
   },
   sessionStatus: {
     marginTop: 8,
+  },
+  settingsBody: {
+    marginTop: 10,
+    gap: 6,
+  },
+  bodyHead: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  quill: {
+    width: 19,
+    height: 15,
   },
   empty: {
     fontFamily: fonts.displayItalic,
