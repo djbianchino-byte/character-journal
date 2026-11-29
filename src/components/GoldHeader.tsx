@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { profileClassLine, useProfile } from '../data/profileStore';
-import { colors, fonts, HEADER_HEIGHT } from '../theme';
+import { colors, fonts, HEADER_HEIGHT, HEADER_HEIGHT_COMPACT } from '../theme';
 
 const handIcon = require('../../assets/ui/hand.png');
 const quillIcon = require('../../assets/ui/icon-quill.png');
@@ -53,7 +53,22 @@ function nameSizeFor(name: string, width: number) {
   return { size: NAME_MIN, capped: true };
 }
 
-function NameText({ name, width }: { name: string; width: number }) {
+const COMPACT_NAME_SIZES = [28, 26, 24, 22, 20];
+
+/** One line at the largest size that fits; anything longer is cut off. */
+function compactNameSize(name: string, width: number) {
+  return COMPACT_NAME_SIZES.find(size => estimateLines(name, size, width) <= 1) ?? COMPACT_NAME_SIZES[COMPACT_NAME_SIZES.length - 1];
+}
+
+function NameText({ name, width, compact }: { name: string; width: number; compact: boolean }) {
+  if (compact) {
+    const size = compactNameSize(name, width);
+    return (
+      <Text numberOfLines={1} style={[styles.name, { fontSize: size, lineHeight: size + 1 }]}>
+        {name}
+      </Text>
+    );
+  }
   const { size, capped } = nameSizeFor(name, width);
   return (
     <Text
@@ -69,15 +84,17 @@ type Props = {
   showBack?: boolean;
   onBack?: () => void;
   onEdit?: () => void;
+  /** Drops the portrait and "played by" line, for pages that need the room. */
+  compact?: boolean;
 };
 
 /** Gold parchment banner with the character identity, portrait and actions. */
-export function GoldHeader({ showBack = true, onBack, onEdit }: Props) {
+export function GoldHeader({ showBack = true, onBack, onEdit, compact = false }: Props) {
   const router = useRouter();
   const profile = useProfile();
   const { width: windowWidth } = useWindowDimensions();
-  // Banner width less the horizontal padding and the portrait column.
-  const nameWidth = Math.min(windowWidth, 390) - 48 - 112;
+  // Banner width less the horizontal padding, plus the portrait column when shown.
+  const nameWidth = Math.min(windowWidth, 390) - 48 - (compact ? 12 : 112);
 
   function edit() {
     if (onEdit) {
@@ -88,7 +105,7 @@ export function GoldHeader({ showBack = true, onBack, onEdit }: Props) {
   }
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, { height: compact ? HEADER_HEIGHT_COMPACT : HEADER_HEIGHT }]}>
       <LinearGradient
         colors={[
           'rgba(215, 189, 87, 0.18)',
@@ -135,27 +152,31 @@ export function GoldHeader({ showBack = true, onBack, onEdit }: Props) {
           accessibilityLabel="Edit name, class and level"
           style={styles.identity}
         >
-          <NameText name={profile.name} width={nameWidth} />
+          <NameText name={profile.name} width={nameWidth} compact={compact} />
           <Text numberOfLines={1} style={styles.classLine}>
             {profileClassLine(profile)}
           </Text>
-          <Text numberOfLines={1} style={styles.played}>
-            played by {profile.playedBy}
-          </Text>
+          {compact ? null : (
+            <Text numberOfLines={1} style={styles.played}>
+              played by {profile.playedBy}
+            </Text>
+          )}
         </Pressable>
 
-        <Pressable
-          onPress={edit}
-          accessibilityRole="button"
-          accessibilityLabel="Change profile picture"
-          style={styles.portraitFrame}
-        >
-          <Image
-            source={profile.avatarUri ? { uri: profile.avatarUri } : portrait}
-            style={[styles.portrait, !profile.avatarUri && styles.portraitArt]}
-            resizeMode="cover"
-          />
-        </Pressable>
+        {compact ? null : (
+          <Pressable
+            onPress={edit}
+            accessibilityRole="button"
+            accessibilityLabel="Change profile picture"
+            style={styles.portraitFrame}
+          >
+            <Image
+              source={profile.avatarUri ? { uri: profile.avatarUri } : portrait}
+              style={[styles.portrait, !profile.avatarUri && styles.portraitArt]}
+              resizeMode="cover"
+            />
+          </Pressable>
+        )}
       </View>
 
       <LinearGradient
@@ -169,7 +190,6 @@ export function GoldHeader({ showBack = true, onBack, onEdit }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    height: HEADER_HEIGHT,
     paddingHorizontal: 24,
     paddingTop: 12,
     overflow: 'hidden',

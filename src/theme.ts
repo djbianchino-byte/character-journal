@@ -72,6 +72,8 @@ export const radius = {
 } as const;
 
 export const HEADER_HEIGHT = 178;
+/** The banner while a journal page is open: name and class only, no portrait. */
+export const HEADER_HEIGHT_COMPACT = 104;
 export const ABILITY_HEIGHT = 75;
 export const SHEET_WIDTH = 390;
 

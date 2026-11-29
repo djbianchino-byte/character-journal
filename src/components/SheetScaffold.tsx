@@ -1,5 +1,5 @@
 import { usePathname, useRouter } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import {
   Image,
   ImageBackground,
@@ -19,6 +19,7 @@ import { colors, fonts, radius, SHEET_WIDTH } from '../theme';
 import { AbilityStrip } from './AbilityStrip';
 import { DiceFab } from './DiceFab';
 import { GoldHeader } from './GoldHeader';
+import { setHeaderCompact } from './headerMode';
 
 const paper = require('../../assets/ui/paper-texture.jpg');
 const bookIcon = require('../../assets/ui/rail-book.png');
@@ -47,6 +48,10 @@ type Props = {
 export function SheetScaffold({ children, variant = 'page', active, journalSection, onEdit }: Props) {
   const journalOpen = journalSection !== undefined;
   const router = useRouter();
+
+  useEffect(() => {
+    setHeaderCompact(journalOpen);
+  }, [journalOpen]);
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -66,7 +71,7 @@ export function SheetScaffold({ children, variant = 'page', active, journalSecti
       <View style={[styles.sheet, framed ? styles.sheetFramed : styles.sheetFull]}>
         <ImageBackground source={paper} resizeMode="cover" style={styles.paper}>
           <SafeAreaView edges={['top']} style={styles.safe}>
-            <GoldHeader onBack={goBack} onEdit={onEdit} />
+            <GoldHeader onBack={goBack} onEdit={onEdit} compact={journalOpen} />
             <AbilityStrip
               onPress={() => (pathname === '/abilities' ? goBack() : router.push('/abilities' as never))}
             />
