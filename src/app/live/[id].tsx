@@ -41,7 +41,8 @@ export default function LiveSessionScreen() {
   const speakers = speakersFor(campaignId);
   const recorder = useSpeechRecorder();
   const transcriptRef = useRef<TranscriptHandle>(null);
-  const [selectedId, setSelectedId] = useState(isDm ? DM_SPEAKER_ID : localPlayerId());
+  // Each device speaks as one person: the DM on the DM screen, the player's own character otherwise.
+  const meId = isDm ? DM_SPEAKER_ID : localPlayerId();
   const [draft, setDraft] = useState('');
   const [noteMode, setNoteMode] = useState(false);
   const [endOpen, setEndOpen] = useState(false);
@@ -79,18 +80,17 @@ export default function LiveSessionScreen() {
   }
 
   const activeSession = session;
-  const selected = speakers.find(speaker => speaker.id === selectedId) ?? speakers[0];
+  const me = speakers.find(speaker => speaker.id === meId) ?? speakers[0];
   const pinned = entries
     .filter(entry => entry.isPinned)
     .sort((a, b) => (a.pinnedAt ?? 0) - (b.pinnedAt ?? 0));
 
-  function toggleRecord(speakerId: string) {
-    if (recorder.speakerId === speakerId) {
+  function toggleRecord() {
+    if (recorder.speakerId === meId) {
       recorder.stop();
       return;
     }
-    setSelectedId(speakerId);
-    recorder.start(speakerId, activeSession.id);
+    recorder.start(meId, activeSession.id);
   }
 
   function submitDraft() {
@@ -101,7 +101,7 @@ export default function LiveSessionScreen() {
     if (isDm && noteMode) {
       addNote(activeSession.id, DM_SPEAKER_ID, text, true);
     } else {
-      addSpeech(activeSession.id, selectedId, text);
+      addSpeech(activeSession.id, meId, text);
     }
     setDraft('');
   }
@@ -169,10 +169,7 @@ export default function LiveSessionScreen() {
                 <Text style={styles.errorButtonText}>Retry</Text>
               </Pressable>
               <Pressable
-                onPress={() => {
-                  setSelectedId(recorder.error!.speakerId);
-                  recorder.clearError();
-                }}
+                onPress={() => recorder.clearError()}
                 accessibilityRole="button"
                 accessibilityLabel="Type the entry instead"
                 style={({ pressed }) => [styles.errorButton, pressed && styles.pressed]}
@@ -198,23 +195,22 @@ export default function LiveSessionScreen() {
             speakers={speakers}
             isDm={isDm}
             onTogglePin={togglePinEntry}
+            interim={recorder.interim}
           />
         </View>
 
         <View style={styles.gap}>
           <LiveSpeakers
-            speakers={speakers}
-            selectedId={selectedId}
-            recordingId={recorder.speakerId}
-            onSelect={setSelectedId}
+            me={me}
+            recording={recorder.speakerId === meId}
             onToggleRecord={toggleRecord}
           />
         </View>
 
         <View style={styles.gap}>
           <LiveRollLogger
-            speakerName={selected?.name ?? 'you'}
-            onLog={(die, result) => addRoll(activeSession.id, selectedId, die, result)}
+            speakerName={me.name}
+            onLog={(die, result) => addRoll(activeSession.id, meId, die, result)}
           />
         </View>
 
@@ -245,7 +241,7 @@ export default function LiveSessionScreen() {
             onChangeText={setDraft}
             onSubmitEditing={submitDraft}
             placeholder={
-              isDm && noteMode ? 'Write a note for the table' : `Type a line for ${selected?.name ?? 'you'}`
+              isDm && noteMode ? 'Write a note for the table' : `Type a line as ${me.name}`
             }
             placeholderTextColor={colors.muted}
             accessibilityLabel={isDm && noteMode ? 'Pinned note' : 'Typed line'}

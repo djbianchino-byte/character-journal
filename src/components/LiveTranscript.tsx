@@ -12,6 +12,7 @@ import {
 import { type Entry, type Speaker } from '../data/sessionStore';
 import { colors, fonts } from '../theme';
 import { formatClock } from './LiveTimer';
+import { type Interim } from './useSpeechRecorder';
 
 export type TranscriptHandle = {
   scrollTo(entryId: string): void;
@@ -23,12 +24,14 @@ type Props = {
   speakers: Speaker[];
   isDm: boolean;
   onTogglePin: (entryId: string) => void;
+  interim?: Interim | null;
 };
 
 /** How close to the newest entry counts as "following" the conversation. */
 const FOLLOW_THRESHOLD = 60;
 
-export function LiveTranscript({ ref, entries, speakers, isDm, onTogglePin }: Props) {
+export function LiveTranscript({ ref, entries, speakers, isDm, onTogglePin, interim }: Props) {
+  const interimSpeaker = interim ? speakers.find(candidate => candidate.id === interim.speakerId) : undefined;
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const positions = useRef(new Map<string, number>());
   const following = useRef(true);
@@ -98,6 +101,15 @@ export function LiveTranscript({ ref, entries, speakers, isDm, onTogglePin }: Pr
             </View>
           );
         })}
+
+        {interim ? (
+          <View style={[styles.interim, interimSpeaker?.isDm ? styles.interimDm : styles.interimPlayer]}>
+            <Text style={styles.interimName}>
+              {interimSpeaker?.name ?? 'Someone'} · listening
+            </Text>
+            <Text style={styles.interimText}>{interim.text}</Text>
+          </View>
+        ) : null}
       </ScrollView>
 
       {showJump ? (
@@ -363,5 +375,37 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.75,
+  },
+  interim: {
+    maxWidth: '84%',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.borderSoft,
+    borderRadius: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    gap: 3,
+  },
+  interimDm: {
+    alignSelf: 'flex-end',
+    backgroundColor: 'rgba(48, 67, 42, 0.12)',
+  },
+  interimPlayer: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255, 252, 246, 0.5)',
+  },
+  interimName: {
+    fontFamily: fonts.body,
+    fontSize: 10,
+    lineHeight: 13,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: colors.muted,
+  },
+  interimText: {
+    fontFamily: fonts.displayItalic,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.inkSoft,
   },
 });

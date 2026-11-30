@@ -9,6 +9,12 @@ export type RecorderError = {
   message: string;
 };
 
+/** Words still being spoken. Shown in the transcript until the final text arrives. */
+export type Interim = {
+  speakerId: string;
+  text: string;
+};
+
 const messages: Record<SpeechErrorCode, string> = {
   denied: 'Microphone access is blocked. Allow it in your browser settings, then try again.',
   unavailable: 'No microphone was found. Connect one, then try again.',
@@ -21,12 +27,14 @@ const messages: Record<SpeechErrorCode, string> = {
 export function useSpeechRecorder() {
   const [speakerId, setSpeakerId] = useState<string | null>(null);
   const [error, setError] = useState<RecorderError | null>(null);
+  const [interim, setInterim] = useState<Interim | null>(null);
   const target = useRef<{ sessionId: string; speakerId: string } | null>(null);
 
   const stop = useCallback(() => {
     speech.stop();
     target.current = null;
     setSpeakerId(null);
+    setInterim(null);
   }, []);
 
   const start = useCallback((nextSpeaker: string, sessionId: string) => {
@@ -38,8 +46,15 @@ export function useSpeechRecorder() {
     target.current = { sessionId, speakerId: nextSpeaker };
     setSpeakerId(nextSpeaker);
     speech.start(event => {
+      const current = target.current;
+      if (event.type === 'interim') {
+        if (current) {
+          setInterim({ speakerId: current.speakerId, text: event.text });
+        }
+        return;
+      }
       if (event.type === 'final') {
-        const current = target.current;
+        setInterim(null);
         if (current) {
           addSpeech(current.sessionId, current.speakerId, event.text);
         }
@@ -47,6 +62,7 @@ export function useSpeechRecorder() {
       }
       target.current = null;
       setSpeakerId(null);
+      setInterim(null);
       setError({ code: event.code, speakerId: nextSpeaker, message: messages[event.code] });
     });
   }, []);
@@ -59,6 +75,7 @@ export function useSpeechRecorder() {
     supported: speech.supported,
     unsupportedReason: speech.unsupportedReason,
     speakerId,
+    interim,
     error,
     start,
     stop,

@@ -7,7 +7,10 @@ import { Platform } from 'react-native';
  */
 export type SpeechErrorCode = 'denied' | 'unavailable' | 'network' | 'unsupported' | 'failed';
 
-export type SpeechEvent = { type: 'final'; text: string } | { type: 'error'; code: SpeechErrorCode };
+export type SpeechEvent =
+  | { type: 'interim'; text: string }
+  | { type: 'final'; text: string }
+  | { type: 'error'; code: SpeechErrorCode };
 
 export type SpeechProvider = {
   supported: boolean;
@@ -65,16 +68,22 @@ function createWebProvider(Recognition: RecognitionConstructor): SpeechProvider 
     let rapidEnds = 0;
     instance.lang = 'en-US';
     instance.continuous = true;
-    instance.interimResults = false;
+    instance.interimResults = true;
     current = instance;
 
     instance.onresult = event => {
       rapidEnds = 0;
+      let pending = '';
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
         const result = event.results[index];
         if (result.isFinal) {
           onEvent({ type: 'final', text: result[0].transcript });
+        } else {
+          pending += result[0].transcript;
         }
+      }
+      if (pending.trim()) {
+        onEvent({ type: 'interim', text: pending.trim() });
       }
     };
 
