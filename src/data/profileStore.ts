@@ -10,6 +10,8 @@ export type Profile = {
   playedBy: string;
   /** Photo chosen by the player. Null keeps the default portrait artwork. */
   avatarUri: string | null;
+  /** Shown in place of the artwork when there is no photo. Null keeps the example artwork. */
+  initials: string | null;
 };
 
 const initial: Profile = {
@@ -19,6 +21,7 @@ const initial: Profile = {
   level: character.level,
   playedBy: 'You',
   avatarUri: null,
+  initials: null,
 };
 
 let profile: Profile = initial;

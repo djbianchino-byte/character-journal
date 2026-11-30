@@ -86,11 +86,17 @@ export default function ProfileScreen() {
       <View style={styles.panel}>
         <View style={styles.photoRow}>
           <View style={styles.frame}>
-            <Image
-              source={avatarUri ? { uri: avatarUri } : portrait}
-              style={[styles.image, !avatarUri && styles.imageArt]}
-              resizeMode="cover"
-            />
+            {avatarUri || !profile.initials ? (
+              <Image
+                source={avatarUri ? { uri: avatarUri } : portrait}
+                style={[styles.image, !avatarUri && styles.imageArt]}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={[styles.image, styles.initialsBubble]}>
+                <Text style={styles.initialsText}>{profile.initials}</Text>
+              </View>
+            )}
           </View>
           <View style={styles.photoActions}>
             <Pressable
@@ -108,7 +114,7 @@ export default function ProfileScreen() {
                 accessibilityLabel="Use the default portrait"
                 hitSlop={8}
               >
-                <Text style={styles.link}>Use default portrait</Text>
+                <Text style={styles.link}>{profile.initials ? 'Use initials' : 'Use default portrait'}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -220,6 +226,17 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
+  },
+  initialsBubble: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.parchmentDeep,
+  },
+  initialsText: {
+    fontFamily: fonts.display,
+    fontSize: 48,
+    lineHeight: 52,
+    color: colors.ink,
   },
   imageArt: {
     transform: [{ scale: 1.16 }],

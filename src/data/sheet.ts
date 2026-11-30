@@ -95,7 +95,7 @@ export function resetCharacterSheet() {
 
   const creation = identity?.creation;
   if (!creation) {
-    updateProfile({ name: sheet.name, level: sheet.level });
+    updateProfile({ name: sheet.name, level: sheet.level, initials: null });
     return;
   }
   updateProfile({
@@ -104,6 +104,8 @@ export function resetCharacterSheet() {
     className: classOf(creation)?.name ?? 'Adventurer',
     level: 1,
     playedBy: creation.playerName.trim() || 'You',
+    initials: sheet.initials,
+    avatarUri: null,
   });
 
   // The example backstory belongs to Ser Garyth only. A new character starts from its own answers.

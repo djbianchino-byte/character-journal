@@ -170,11 +170,17 @@ export function GoldHeader({ showBack = true, onBack, onEdit, compact = false }:
             accessibilityLabel="Change profile picture"
             style={styles.portraitFrame}
           >
-            <Image
-              source={profile.avatarUri ? { uri: profile.avatarUri } : portrait}
-              style={[styles.portrait, !profile.avatarUri && styles.portraitArt]}
-              resizeMode="cover"
-            />
+            {profile.avatarUri || !profile.initials ? (
+              <Image
+                source={profile.avatarUri ? { uri: profile.avatarUri } : portrait}
+                style={[styles.portrait, !profile.avatarUri && styles.portraitArt]}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={[styles.portrait, styles.initialsBubble]}>
+                <Text style={styles.initialsText}>{profile.initials}</Text>
+              </View>
+            )}
           </Pressable>
         )}
       </View>
@@ -273,6 +279,17 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   // The artwork has a dark frame baked into its edges; zoom it out of view.
+  initialsBubble: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.parchmentDeep,
+  },
+  initialsText: {
+    fontFamily: fonts.display,
+    fontSize: 40,
+    lineHeight: 44,
+    color: colors.ink,
+  },
   portraitArt: {
     transform: [{ scale: 1.16 }],
   },
