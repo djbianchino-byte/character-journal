@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import {
   BackstorySection,
@@ -39,7 +39,7 @@ export default function JournalScreen() {
       router.push('/character' as never);
       return;
     }
-    Alert.alert(player.name, `This sheet is played by ${player.playedBy}.`);
+    router.push(`/dm/${campaign.id}/character/${player.id}` as never);
   }
 
   return (
