@@ -43,9 +43,20 @@ export default function DmCharacterScreen() {
         <BackstorySection />
       ) : (
         <PaperCard label="Backstory">
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 14, lineHeight: 19, color: colors.muted }}>
-            {player.playedBy} has not shared a backstory yet.
-          </Text>
+          {player.backstory ? (
+            player.backstory.split('\n\n').map((paragraph, index) => (
+              <Text
+                key={index}
+                style={{ fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink, marginBottom: 8 }}
+              >
+                {paragraph}
+              </Text>
+            ))
+          ) : (
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 14, lineHeight: 19, color: colors.muted }}>
+              {player.playedBy} has not shared a backstory yet.
+            </Text>
+          )}
         </PaperCard>
       )}
     </PaperScreen>

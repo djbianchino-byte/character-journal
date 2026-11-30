@@ -288,20 +288,6 @@ export function BackstorySection() {
         onSave={updateLore}
         style={styles.gap}
       />
-      <EditableCard
-        label="Early life"
-        fields={[{ key: 'earlyLife', label: 'Early life', multiline: true }]}
-        values={lore}
-        onSave={updateLore}
-        style={styles.gap}
-      />
-      <EditableCard
-        label="The blight"
-        fields={[{ key: 'theBlight', label: 'The blight', multiline: true }]}
-        values={lore}
-        onSave={updateLore}
-        style={styles.gap}
-      />
 
       {boxes.map(box => (
         <BackstoryBox

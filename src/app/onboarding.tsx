@@ -145,7 +145,7 @@ type StepProps = {
 function NameStep({ creation, update }: StepProps) {
   return (
     <PaperCard label="Your character">
-      <Field label="Character name" value={creation.name} onChangeText={name => update({ name })} placeholder="Ser Garyth" maxLength={40} />
+      <Field label="Character name" value={creation.name} onChangeText={name => update({ name })} placeholder="Name your character" maxLength={40} />
       <Field label="Your name" value={creation.playerName} onChangeText={playerName => update({ playerName })} placeholder="How the table knows you" maxLength={24} />
     </PaperCard>
   );

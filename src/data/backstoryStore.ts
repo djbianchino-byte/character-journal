@@ -35,8 +35,8 @@ function emit(next: BackstoryState) {
 }
 
 /** Clears the player's text boxes and pinned relationships, e.g. for a new character. */
-export function resetBackstory(relationshipIds: string[] = []) {
-  emit({ boxes: [], relationshipIds });
+export function resetBackstory(relationshipIds: string[] = [], boxes: BackstoryBox[] = []) {
+  emit({ boxes, relationshipIds });
 }
 
 /** Adds an empty text box to the backstory. Returns its id. */

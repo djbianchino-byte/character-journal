@@ -14,6 +14,8 @@ export type PlayerCharacter = {
   playedBy: string;
   tint: string;
   isYou?: boolean;
+  /** Paragraphs shown on the party character's page, separated by blank lines. */
+  backstory?: string;
 };
 
 export type Npc = {
@@ -134,6 +136,8 @@ export const campaign: Campaign = {
       initial: 'E',
       meta: 'Half-Elf Ranger 3 · played by Aria',
       playedBy: 'Aria',
+      backstory:
+        'Elara grew up at the edge of the Blackwood, where her mother kept the trail-post that watches the northern passes. She learned to track before she could read, and she still notices small things: a snapped branch, a bird that has stopped singing.\n\nWhen the first refugees came down from the Frozen Pass with stories of shadows that walk without footprints, Elara was the one who went up to look. She came back with frost in her hair and a warning she has not yet fully explained to anyone.',
       tint: '#5f6b8a',
     },
     {

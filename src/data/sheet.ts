@@ -120,8 +120,12 @@ export function resetCharacterSheet() {
     personalityTraits: creation.personality,
     ideals: '',
     flaws: '',
-    earlyLife: creation.backstory,
+    earlyLife: '',
     theBlight: '',
   });
-  resetBackstory();
+  const origin = creation.backstory.trim();
+  resetBackstory(
+    [],
+    origin ? [{ id: 'box-origin', title: 'Backstory', body: origin }] : [],
+  );
 }
