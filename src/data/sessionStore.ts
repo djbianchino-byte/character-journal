@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { pushEntry, pushPin, pushSession, pushSessionDelete, pushSessionEnd } from './backend';
 import { campaign } from './campaign';
+import type { Creation } from './creation';
 import { sessionsHeldFor } from './dmStore';
 import { readStorage, writeStorage } from './storage';
 
@@ -48,6 +49,8 @@ export type Identity = {
   characterId: string;
   name: string;
   meta: string;
+  /** The choices made in character creation. Derived numbers are calculated from these. */
+  creation?: Creation;
 };
 
 type SessionState = {
@@ -449,6 +452,11 @@ export function speakersFor(campaignId: string): Speaker[] {
           }))
         : [];
   return [{ id: DM_SPEAKER_ID, name: 'Dungeon Master', tint: '#4f5f4a', isDm: true }, ...players];
+}
+
+/** Whether this device has created a character for a campaign yet. */
+export function hasIdentity(campaignId: string) {
+  return Boolean(state.identities[campaignId]);
 }
 
 /** The character this device plays as in a campaign. */

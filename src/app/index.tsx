@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PaperScreen } from '../components/PaperScreen';
 import { nextSessionLine, useCampaigns, type CampaignSummary } from '../data/campaignList';
+import { hasIdentity } from '../data/sessionStore';
 import { colors, fonts, paperShadow, radius } from '../theme';
 
 export default function CampaignsScreen() {
@@ -15,7 +16,9 @@ export default function CampaignsScreen() {
         <CampaignCard
           key={item.id}
           item={item}
-          onPlay={() => router.push('/character' as never)}
+          onPlay={() =>
+            router.push((hasIdentity(item.id) ? '/character' : `/onboarding?code=${item.code}`) as never)
+          }
           onRunAsDm={() => router.push(`/dm/${item.id}` as never)}
         />
       ))}
