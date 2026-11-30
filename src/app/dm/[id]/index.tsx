@@ -271,14 +271,14 @@ function NextSessionCard({ campaignId, session, live }: NextSessionCardProps) {
         accessibilityRole="button"
         accessibilityLabel="Next session"
         accessibilityState={{ expanded }}
-        style={styles.pinnedHead}
+        style={({ pressed }) => [styles.nextCta, pressed && styles.dim]}
       >
-        <View style={styles.pinnedTitle}>
-          <Text style={styles.pinnedLabel}>Next session</Text>
-          <Text style={styles.chevron}>{expanded ? '▾' : '▸'}</Text>
+        <View style={styles.nextCtaBody}>
+          <Text style={styles.nextCtaKicker}>Next session</Text>
+          <Text style={styles.nextCtaTitle}>{nextSessionLine(session)}</Text>
         </View>
+        <Text style={styles.nextCtaChevron}>{expanded ? '▾' : '▸'}</Text>
       </Pressable>
-
       {expanded ? <NextSessionBody campaignId={campaignId} session={session} live={live} /> : null}
     </PaperCard>
   );
@@ -390,6 +390,43 @@ function NextSessionBody({ campaignId, session, live }: NextSessionCardProps) {
 }
 
 const styles = StyleSheet.create({
+  nextCta: {
+    minHeight: 76,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.greenDeep,
+    backgroundColor: colors.green,
+  },
+  nextCtaBody: {
+    flex: 1,
+    gap: 2,
+  },
+  nextCtaKicker: {
+    fontFamily: fonts.body,
+    fontSize: 11,
+    lineHeight: 14,
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+    color: colors.goldLight,
+  },
+  nextCtaTitle: {
+    fontFamily: fonts.display,
+    fontSize: 24,
+    lineHeight: 27,
+    color: colors.goldLight,
+  },
+  nextCtaChevron: {
+    fontFamily: fonts.display,
+    fontSize: 22,
+    lineHeight: 24,
+    color: colors.goldLight,
+  },
+
   pickRow: {
     flexDirection: 'row',
     alignItems: 'center',
