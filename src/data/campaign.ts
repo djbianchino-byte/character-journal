@@ -14,8 +14,12 @@ export type PlayerCharacter = {
   playedBy: string;
   tint: string;
   isYou?: boolean;
-  /** Paragraphs shown on the party character's page, separated by blank lines. */
-  backstory?: string;
+  /** Shown on the party character's page, in the same order as the example character's backstory. */
+  lore?: {
+    appearance: string;
+    personality: string;
+    lifeEvents: { title: string; body: string }[];
+  };
 };
 
 export type Npc = {
@@ -136,8 +140,22 @@ export const campaign: Campaign = {
       initial: 'E',
       meta: 'Half-Elf Ranger 3 · played by Aria',
       playedBy: 'Aria',
-      backstory:
-        'Elara grew up at the edge of the Blackwood, where her mother kept the trail-post that watches the northern passes. She learned to track before she could read, and she still notices small things: a snapped branch, a bird that has stopped singing.\n\nWhen the first refugees came down from the Frozen Pass with stories of shadows that walk without footprints, Elara was the one who went up to look. She came back with frost in her hair and a warning she has not yet fully explained to anyone.',
+      lore: {
+        appearance:
+          'Tall for a half-elf, with silver-streaked brown hair kept in a single braid. Grey-green eyes, a faded green cloak mended at the hem, and a longbow never far from reach.',
+        personality:
+          'Patient and watchful. She speaks little, but people listen when she does. She trusts tracks more than words. Ideal: duty to the land over the crown. Flaw: cannot leave a mystery alone.',
+        lifeEvents: [
+          {
+            title: 'The Blackwood trail-post',
+            body: 'Grew up at the edge of the Blackwood, where her mother kept the post that watches the northern passes. Learned to track before she could read.',
+          },
+          {
+            title: 'Up the Frozen Pass',
+            body: 'Went up after the refugees brought stories of shadows that walk without footprints. Came back with frost in her hair and a warning she has not fully explained.',
+          },
+        ],
+      },
       tint: '#5f6b8a',
     },
     {
