@@ -188,9 +188,11 @@ export function LiveSession({ campaignId, isDm, transcriptHeight, loading, onOpe
         <LiveSpeakers me={me} recording={recorder.speakerId === meId} onToggleRecord={toggleRecord} />
       </View>
 
-      <View style={styles.gap}>
-        <LiveRollLogger speakerName={me.name} onLog={(die, result) => addRoll(activeSession.id, meId, die, result)} />
-      </View>
+      {isDm ? (
+        <View style={styles.gap}>
+          <LiveRollLogger speakerName={me.name} onLog={(die, result) => addRoll(activeSession.id, meId, die, result)} />
+        </View>
+      ) : null}
 
 
 
