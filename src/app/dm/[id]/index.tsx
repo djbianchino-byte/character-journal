@@ -19,13 +19,8 @@ import {
   useCampaigns,
   type NextSession,
 } from '../../../data/campaignList';
-import {
-  setSessionLive,
-  togglePin,
-  useDm,
-  type DmEntity,
-  type EntityKind,
-} from '../../../data/dmStore';
+import { togglePin, useDm, type DmEntity, type EntityKind } from '../../../data/dmStore';
+import { startSession, useActiveSession } from '../../../data/sessionStore';
 import { colors, fonts, radius } from '../../../theme';
 
 const quillIcon = require('../../../../assets/ui/icon-quill.png');
@@ -53,6 +48,7 @@ export default function DmCampaignScreen() {
   const campaigns = useCampaigns();
   const item = campaigns.find(entry => entry.id === id);
   const dm = useDm(id);
+  const activeSession = useActiveSession(id);
   const [creating, setCreating] = useState(false);
   const [pinSheet, setPinSheet] = useState(false);
 
@@ -150,7 +146,7 @@ export default function DmCampaignScreen() {
         </>
       }
     >
-      <NextSessionCard campaignId={campaignId} session={item.nextSession} live={dm.live} />
+      <NextSessionCard campaignId={campaignId} session={item.nextSession} live={activeSession !== null} />
 
       <View style={styles.gap}>
         <TabRow tabs={tabs} active={active} onChange={changeTab} />
@@ -249,6 +245,7 @@ function NextSessionCard({ campaignId, session, live }: NextSessionCardProps) {
 }
 
 function NextSessionBody({ campaignId, session, live }: NextSessionCardProps) {
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<NextSession>(session);
 
@@ -343,12 +340,17 @@ function NextSessionBody({ campaignId, session, live }: NextSessionCardProps) {
       )}
 
       <Text style={[styles.body, styles.sessionStatus]}>
-        {live ? 'The table is live. End the session when you wrap up.' : 'Not started yet.'}
+        {live ? 'The table is live. End the session from the tabletop when you wrap up.' : 'Not started yet.'}
       </Text>
       <AddButton
-        label={live ? 'End session' : 'Start session'}
-        primary={!live}
-        onPress={() => setSessionLive(campaignId, !live)}
+        label={live ? 'Open the tabletop' : 'Start session'}
+        primary
+        onPress={() => {
+          if (!live) {
+            startSession(campaignId);
+          }
+          router.push(`/live/${campaignId}?as=dm` as never);
+        }}
       />
     </View>
   );

@@ -48,13 +48,12 @@ export type DmEntity = {
 };
 
 type CampaignDm = {
-  live: boolean;
-  /** Sessions that have been run to the end. */
+  /** Sessions run before live sessions were tracked. Archived live sessions are added on top. */
   sessionsHeld: number;
   entities: DmEntity[];
 };
 
-const EMPTY: CampaignDm = { live: false, sessionsHeld: 0, entities: [] };
+const EMPTY: CampaignDm = { sessionsHeld: 0, entities: [] };
 
 function initialFor(title: string) {
   return title.trim().charAt(0).toUpperCase() || '?';
@@ -156,7 +155,7 @@ function seedEntities(): DmEntity[] {
 }
 
 let state: Record<string, CampaignDm> = {
-  [campaign.id]: { live: false, sessionsHeld: 12, entities: seedEntities() },
+  [campaign.id]: { sessionsHeld: 12, entities: seedEntities() },
 };
 const listeners = new Set<() => void>();
 
@@ -312,14 +311,7 @@ export function setEntityImage(campaignId: string, entityId: string, imageUri: s
   });
 }
 
-export function setSessionLive(campaignId: string, live: boolean) {
-  const current = currentFor(campaignId);
-  // Ending a live session counts it as held.
-  const ended = current.live && !live;
-  update(campaignId, { ...current, live, sessionsHeld: current.sessionsHeld + (ended ? 1 : 0) });
-}
-
-/** DM content for one campaign: its entities and whether a session is running. */
+/** DM content for one campaign: its entities and sessions held before tracking began. */
 export function useDm(campaignId: string) {
   const all = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return all[campaignId] ?? EMPTY;

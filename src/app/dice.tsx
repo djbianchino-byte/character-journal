@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { campaign } from '../data/campaign';
 import { attacks } from '../data/features';
 import { addEntity } from '../data/dmStore';
+import { addRoll, localPlayerId, useActiveSession } from '../data/sessionStore';
 import { useSheetFrame } from '../components/useSheetFrame';
 import { colors, fonts, radius } from '../theme';
 
@@ -48,6 +49,7 @@ function attackExpression(damage: string) {
 export default function DiceScreen() {
   const router = useRouter();
   const frame = useSheetFrame();
+  const activeSession = useActiveSession(campaign.id);
   const cardWidth = Math.min(358, frame.width - 32);
   const [selected, setSelected] = useState('1d20');
   const [result, setResult] = useState<RollResult | null>(null);
@@ -66,6 +68,9 @@ export default function DiceScreen() {
     const next = rollExpression(selected);
     setResult(next);
     setHistory(current => [String(next.total), ...current].slice(0, 4));
+    if (activeSession) {
+      addRoll(activeSession.id, localPlayerId(), next.dice, next.total);
+    }
   }
 
   return (

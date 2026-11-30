@@ -7,6 +7,7 @@ import { PaperScreen } from '../../../components/PaperScreen';
 import { campaign } from '../../../data/campaign';
 import { nextSessionLine, useCampaigns } from '../../../data/campaignList';
 import { useDm } from '../../../data/dmStore';
+import { useActiveSession, useArchivedSessionCount } from '../../../data/sessionStore';
 import { inviteLink } from '../../../data/links';
 import { colors, fonts } from '../../../theme';
 
@@ -23,6 +24,8 @@ export default function CampaignInfoScreen() {
   const campaigns = useCampaigns();
   const item = campaigns.find(entry => entry.id === id);
   const dm = useDm(id);
+  const activeSession = useActiveSession(id);
+  const archivedSessions = useArchivedSessionCount(id);
 
   function leave() {
     if (router.canGoBack()) {
@@ -83,7 +86,7 @@ export default function CampaignInfoScreen() {
 
       <PaperCard>
         <View style={styles.stats}>
-          <Stat label="Sessions held" value={String(dm.sessionsHeld)} large />
+          <Stat label="Sessions held" value={String(dm.sessionsHeld + archivedSessions)} large />
           <View style={styles.divider} />
           <Stat label="Created" value={formatDate(createdAt)} />
         </View>
@@ -100,7 +103,7 @@ export default function CampaignInfoScreen() {
         <InfoRow label="Next session" value={nextSessionLine(nextSession)} />
         <InfoRow label="Pinned to players" value={String(pinnedCount)} />
         <InfoRow label="Written by players" value={String(playerWritten)} />
-        <InfoRow label="Session" value={dm.live ? 'Live now' : 'Not running'} last />
+        <InfoRow label="Session" value={activeSession ? 'Live now' : 'Not running'} last />
       </PaperCard>
     </PaperScreen>
   );

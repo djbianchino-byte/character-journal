@@ -1,12 +1,14 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AddButton } from '../components/AddButton';
 import { InfoRow, Kicker, PaperCard } from '../components/PaperCard';
 import { SheetScaffold } from '../components/SheetScaffold';
 import { passivePerception, useAbilityScores } from '../data/abilitiesStore';
 import { campaign } from '../data/campaign';
 import { useCampaigns } from '../data/campaignList';
 import { character } from '../data/character';
+import { useActiveSession } from '../data/sessionStore';
 import { colors, fonts } from '../theme';
 
 export default function OverviewScreen() {
@@ -20,12 +22,24 @@ export default function OverviewScreen() {
     place: 'The Last Hearth',
   };
   const when = [session.month, session.day].filter(Boolean).join(' ');
+  const live = useActiveSession(campaign.id);
 
   return (
     <SheetScaffold variant="home">
       <View style={styles.hero}>
         <Kicker>{campaign.title} · Session 12</Kicker>
       </View>
+
+      {live ? (
+        <PaperCard label="Session in progress" style={styles.gap}>
+          <Text style={styles.meta}>The table is live. Join to follow the transcript and dice.</Text>
+          <AddButton
+            label="Join the tabletop"
+            primary
+            onPress={() => router.push(`/live/${campaign.id}?as=player` as never)}
+          />
+        </PaperCard>
+      ) : null}
 
       <PaperCard label="Next at the table" title="Session 13">
         <Text style={styles.meta}>

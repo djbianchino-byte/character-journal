@@ -26,10 +26,20 @@ type Props = {
   overlay?: ReactNode;
   /** Shown in the top right corner of the header, e.g. a settings icon. */
   headerAction?: ReactNode;
+  /** Set to false for pages that manage their own scrolling, such as a chat thread. */
+  scroll?: boolean;
 };
 
 /** Parchment page used by the onboarding screens, framed like the character sheet. */
-export function PaperScreen({ kicker, title, onBack, children, overlay, headerAction }: Props) {
+export function PaperScreen({
+  kicker,
+  title,
+  onBack,
+  children,
+  overlay,
+  headerAction,
+  scroll = true,
+}: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const framed = Platform.OS === 'web' && width >= 560;
@@ -56,12 +66,16 @@ export function PaperScreen({ kicker, title, onBack, children, overlay, headerAc
               {headerAction ? <View style={styles.headerAction}>{headerAction}</View> : null}
             </View>
 
-            <ScrollView
-              contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}
-              showsVerticalScrollIndicator={false}
-            >
-              {children}
-            </ScrollView>
+            {scroll ? (
+              <ScrollView
+                contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}
+                showsVerticalScrollIndicator={false}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              <View style={styles.fill}>{children}</View>
+            )}
 
             {overlay ? (
               <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
@@ -152,5 +166,9 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 24,
     gap: 12,
+  },
+  fill: {
+    flex: 1,
+    paddingHorizontal: 24,
   },
 });
