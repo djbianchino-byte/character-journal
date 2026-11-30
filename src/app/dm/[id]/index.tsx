@@ -367,7 +367,6 @@ function NextSessionBody({ campaignId, session, live }: NextSessionCardProps) {
         </View>
       ) : (
         <>
-          <Text style={styles.nextTitle}>{nextSessionLine(session)}</Text>
           {session.place ? <Text style={styles.body}>{session.place}</Text> : null}
         </>
       )}
