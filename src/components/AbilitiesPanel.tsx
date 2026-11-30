@@ -8,20 +8,21 @@ import {
   skillBonus,
   useAbilityScores,
 } from '../data/abilitiesStore';
-import { character } from '../data/character';
+import { useSheet } from '../data/sheet';
 import { colors, fonts } from '../theme';
 import { PaperCard } from './PaperCard';
 
 /** Saving throws, senses and skills. Shown in the drop-down opened from the ability strip. */
 export function AbilitiesPanel() {
   const scores = useAbilityScores();
+  const sheet = useSheet();
   const passive = passivePerception(scores);
 
   return (
     <>
       <PaperCard label="Saving throw proficiencies">
         <View style={styles.savesRow}>
-          {character.savingThrows.map((save, index) => (
+          {sheet.savingThrows.map((save, index) => (
             <View
               key={save.ability}
               style={[styles.saveCell, index > 0 && styles.saveCellDivider]}
@@ -39,7 +40,7 @@ export function AbilitiesPanel() {
           <Text style={styles.senseValue}>{passive}</Text>
           <Text style={styles.senseLabel}>Passive Perception</Text>
         </View>
-        <Text style={styles.darkvision}>Darkvision {character.senses.darkvision}</Text>
+        <Text style={styles.darkvision}>Darkvision {sheet.senses.darkvision}</Text>
       </PaperCard>
 
       <PaperCard label="Skills" style={styles.skillsCard}>
@@ -57,7 +58,7 @@ export function AbilitiesPanel() {
           <Text style={styles.columnBonus}>Bonus</Text>
         </View>
 
-        {character.skills.map(skill => (
+        {sheet.skills.map(skill => (
           <View key={skill.name} style={styles.skillRow}>
             <Text style={[styles.marker, skill.proficient && styles.markerOn]}>
               {skill.proficient ? '◆' : '◇'}

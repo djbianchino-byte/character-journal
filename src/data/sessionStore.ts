@@ -454,6 +454,11 @@ export function speakersFor(campaignId: string): Speaker[] {
   return [{ id: DM_SPEAKER_ID, name: 'Dungeon Master', tint: '#4f5f4a', isDm: true }, ...players];
 }
 
+/** The character this device created or joined with, or null if there is none yet. */
+export function savedIdentity(campaignId: string): Identity | null {
+  return state.identities[campaignId] ?? null;
+}
+
 /** Whether this device has created a character for a campaign yet. */
 export function hasIdentity(campaignId: string) {
   return Boolean(state.identities[campaignId]);

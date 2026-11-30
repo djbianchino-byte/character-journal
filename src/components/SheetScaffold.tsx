@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { character } from '../data/character';
+import { useSheet } from '../data/sheet';
 import { journalSections, type JournalSection } from '../data/journal';
 import { colors, fonts, radius, SHEET_WIDTH } from '../theme';
 import { AbilityStrip } from './AbilityStrip';
@@ -49,6 +49,7 @@ type Props = {
  * banner, fixed ability strip, floating bookmark rail and d20.
  */
 export function SheetScaffold({ children, variant = 'page', active, journalSection, onEdit }: Props) {
+  const sheet = useSheet();
   const journalOpen = journalSection !== undefined;
   const router = useRouter();
 
@@ -175,12 +176,12 @@ export function SheetScaffold({ children, variant = 'page', active, journalSecti
                       source={acIcon}
                       style={styles.acIcon}
                       resizeMode="contain"
-                      accessibilityLabel={`Armor class ${character.armorClass}`}
+                      accessibilityLabel={`Armor class ${sheet.armorClass}`}
                     />
 
                     <View style={styles.initiativeRow}>
                       <Image source={initiativeIcon} style={styles.initiativeIcon} resizeMode="contain" />
-                      <Text style={styles.initiativeValue}>{character.initiative}</Text>
+                      <Text style={styles.initiativeValue}>{sheet.initiative}</Text>
                     </View>
 
                     <View style={styles.hpBar}>
@@ -188,11 +189,11 @@ export function SheetScaffold({ children, variant = 'page', active, journalSecti
                       <View style={styles.hpText}>
                         <Text style={styles.hpLabel}>HIT POINTS</Text>
                         <Text style={styles.hpValue}>
-                          {character.hp.current} / {character.hp.max}
+                          {sheet.hp.current} / {sheet.hp.max}
                         </Text>
                       </View>
                       <View style={styles.temp}>
-                        <Text style={styles.tempValue}>{character.hp.temp}</Text>
+                        <Text style={styles.tempValue}>{sheet.hp.temp}</Text>
                         <Text style={styles.tempLabel}>TEMP</Text>
                       </View>
                     </View>

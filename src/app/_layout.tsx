@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { resetCharacterSheet } from '../data/sheet';
 import { hydrateSessions } from '../data/sessionStore';
 import { colors } from '../theme';
 
@@ -27,7 +28,10 @@ export default function RootLayout() {
 
   useEffect(() => {
     // Restores an active session, its transcript and its start time after a refresh.
-    hydrateSessions().finally(() => setSessionsReady(true));
+    hydrateSessions().finally(() => {
+      resetCharacterSheet();
+      setSessionsReady(true);
+    });
   }, []);
 
   useEffect(() => {

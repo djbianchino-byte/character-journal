@@ -31,6 +31,7 @@ import {
   type Creation,
 } from '../data/creation';
 import { setIdentity } from '../data/sessionStore';
+import { resetCharacterSheet } from '../data/sheet';
 import { colors, fonts, radius } from '../theme';
 
 const steps = [
@@ -103,6 +104,7 @@ export default function OnboardingScreen() {
       meta: `${characterSummary(creation)}${background ? ` · ${background.name}` : ''}${played}`,
       creation,
     });
+    resetCharacterSheet();
     router.dismissAll();
     router.replace('/character' as never);
   }

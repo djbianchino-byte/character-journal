@@ -6,7 +6,7 @@ import { SheetScaffold } from '../components/SheetScaffold';
 import { passivePerception, useAbilityScores } from '../data/abilitiesStore';
 import { campaign } from '../data/campaign';
 import { useCampaigns } from '../data/campaignList';
-import { character } from '../data/character';
+import { useSheet } from '../data/sheet';
 import { useCampaignSync } from '../data/sessionSync';
 import { identityFor } from '../data/sessionStore';
 import { colors, fonts } from '../theme';
@@ -14,6 +14,7 @@ import { colors, fonts } from '../theme';
 export default function OverviewScreen() {
   const router = useRouter();
   const scores = useAbilityScores();
+  const sheet = useSheet();
   const campaigns = useCampaigns();
   const session = campaigns.find(entry => entry.id === campaign.id)?.nextSession ?? {
     month: campaign.nextSession.month,
@@ -51,9 +52,9 @@ export default function OverviewScreen() {
       </PaperCard>
 
       <PaperCard label="At a glance" style={styles.gap}>
-        <InfoRow label="Proficiency" value={character.proficiencyBonus} />
+        <InfoRow label="Proficiency" value={sheet.proficiencyBonus} />
         <InfoRow label="Passive Perception" value={String(passivePerception(scores))} />
-        <InfoRow label="Darkvision" value={character.senses.darkvision} last />
+        <InfoRow label="Darkvision" value={sheet.senses.darkvision} last />
       </PaperCard>
 
       <Text style={styles.hint}>Tap the ability scores for saving throws and skills.</Text>
