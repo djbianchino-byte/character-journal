@@ -6,21 +6,23 @@ type Props = {
   pinned: boolean;
   onToggle: () => void;
   title: string;
+  /** Words shown beside the mark. Defaults to Pinned / Pin. */
+  labels?: { on: string; off: string };
 };
 
 /** Quiet pin control for the top of a card. Pinned items also show on the campaign home. */
-export function PinToggle({ pinned, onToggle, title }: Props) {
+export function PinToggle({ pinned, onToggle, title, labels = { on: 'Pinned', off: 'Pin' } }: Props) {
   return (
     <Pressable
       onPress={onToggle}
       hitSlop={10}
       accessibilityRole="button"
-      accessibilityLabel={pinned ? `Unpin ${title}` : `Pin ${title}`}
+      accessibilityLabel={`${pinned ? labels.on : labels.off} ${title}`}
       accessibilityState={{ selected: pinned }}
       style={({ pressed }) => [styles.wrap, pressed && styles.pressed]}
     >
       <Text style={[styles.mark, pinned && styles.markOn]}>{pinned ? '◆' : '◇'}</Text>
-      <Text style={[styles.label, pinned && styles.labelOn]}>{pinned ? 'Pinned' : 'Pin'}</Text>
+      <Text style={[styles.label, pinned && styles.labelOn]}>{pinned ? labels.on : labels.off}</Text>
     </Pressable>
   );
 }

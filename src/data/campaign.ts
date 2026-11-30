@@ -14,6 +14,8 @@ export type PlayerCharacter = {
   playedBy: string;
   tint: string;
   isYou?: boolean;
+  /** Entries this player pinned to the top of their own lists. Shown on their character page. */
+  pinnedIds?: string[];
   /** Shown on the party character's page, in the same order as the example character's backstory. */
   lore?: {
     appearance: string;
@@ -140,6 +142,7 @@ export const campaign: Campaign = {
       initial: 'E',
       meta: 'Half-Elf Ranger 3 · played by Aria',
       playedBy: 'Aria',
+      pinnedIds: ['location-blackwood-forest', 'character-bram'],
       lore: {
         appearance:
           'Tall for a half-elf, with silver-streaked brown hair kept in a single braid. Grey-green eyes, a faded green cloak mended at the hem, and a longbow never far from reach.',

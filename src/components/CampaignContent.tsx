@@ -1,3 +1,5 @@
+import { pinnedFirst, useJournalPins } from '../data/journalPins';
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -103,6 +105,28 @@ function RevealedEvent({ entry, style, onOpen }: { entry: DmEntity; style?: obje
   );
 }
 
+/** A pinned item on the campaign page: name and subhead, with the rest one tap away. */
+function CondensedEntry({ entry, style }: { entry: DmEntity; style?: object }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={style}>
+      <Pressable
+        onPress={() => setOpen(current => !current)}
+        accessibilityRole="button"
+        accessibilityLabel={`${open ? 'Hide' : 'Show'} ${entry.title}`}
+        accessibilityState={{ expanded: open }}
+        style={styles.condensedHead}
+      >
+        <View style={styles.condensedBody}>
+          <Text style={styles.condensedName}>{entry.title}</Text>
+          {entry.subtitle ? <Text style={styles.condensedSub}>{entry.subtitle}</Text> : null}
+        </View>
+        <Text style={styles.condensedChevron}>{open ? '▾' : '▸'}</Text>
+      </Pressable>
+      {open ? <RevealedEvent entry={entry} style={styles.condensedOpen} /> : null}
+    </View>
+  );
+}
 /** The campaign page: the next session, then everything the DM has pinned. */
 export function StorySection() {
   const pinned = usePinned();
@@ -142,7 +166,7 @@ export function StorySection() {
       </PaperCard>
 
       {pinned.map(entry => (
-        <RevealedEvent key={entry.id} entry={entry} style={styles.gap} />
+        <CondensedEntry key={entry.id} entry={entry} style={styles.gap} />
       ))}
 
       {pinned.length === 0 ? (
@@ -181,7 +205,7 @@ export function EventsSection({ onOpen }: { onOpen: OpenEntry }) {
 /** Places the DM has revealed, plus any the player wrote. */
 export function PlacesSection({ onOpen }: { onOpen: OpenEntry }) {
   const router = useRouter();
-  const places = useVisible('location');
+  const places = pinnedFirst(useVisible('location'), useJournalPins());
 
   return (
     <View>
@@ -234,7 +258,7 @@ export function CharacterListSection({ onOpen }: { onOpen: OpenEntry }) {
   const router = useRouter();
   const dm = useDm(campaign.id);
   const { relationshipIds } = useBackstory();
-  const characters = dm.entities.filter(entity => entity.kind === 'character' && isRevealed(entity));
+  const characters = pinnedFirst(dm.entities.filter(entity => entity.kind === 'character' && isRevealed(entity)), useJournalPins());
 
   return (
     <View>
@@ -326,6 +350,36 @@ export function BackstorySection() {
 }
 
 const styles = StyleSheet.create({
+  condensedHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 44,
+  },
+  condensedBody: {
+    flex: 1,
+    gap: 2,
+  },
+  condensedName: {
+    fontFamily: fonts.display,
+    fontSize: 18,
+    lineHeight: 21,
+    color: colors.ink,
+  },
+  condensedSub: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.muted,
+  },
+  condensedChevron: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.muted,
+  },
+  condensedOpen: {
+    marginTop: 8,
+  },
   gap: {
     marginTop: 11,
   },

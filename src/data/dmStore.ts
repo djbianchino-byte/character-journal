@@ -40,7 +40,10 @@ export type DmEntity = {
   facts: string[];
   initial: string;
   tint: string;
+  /** Pinned items are also on the campaign page. */
   pinned: boolean;
+  /** Revealed items appear in the players' journal lists, but not on the campaign page. */
+  revealed?: boolean;
   author: EntityAuthor;
   /** Ids of characters involved in this entry. */
   linked: string[];
@@ -84,9 +87,18 @@ const sampleImages: Record<string, string | undefined> = {
   captainhald: assetUri(require('../../assets/entities/character-captain-hald.jpg')),
 };
 
+/** Example entries the players can already see in their journal, so the example party's pins work. */
+const sampleRevealed = ['location-blackwood-forest', 'character-bram'];
+
 function seed(entity: Omit<DmEntity, 'author' | 'linked'>): DmEntity {
   const key = entity.title.toLowerCase().replace(/[^a-z]/g, '');
-  return { ...entity, author: 'dm', linked: [], imageUri: sampleImages[key] };
+  return {
+    ...entity,
+    author: 'dm',
+    linked: [],
+    imageUri: sampleImages[key],
+    revealed: entity.pinned || sampleRevealed.includes(entity.id),
+  };
 }
 
 function seedEntities(): DmEntity[] {
@@ -207,7 +219,7 @@ function currentFor(campaignId: string) {
 
 /** Entries a player can see: anything the DM pinned, plus anything a player wrote. */
 export function isRevealed(entity: DmEntity) {
-  return entity.pinned || entity.author === 'player';
+  return entity.revealed === true || entity.pinned || entity.author === 'player';
 }
 
 export type DirectoryCharacter = {
@@ -285,6 +297,7 @@ export function addEntity(
         initial: initialFor(title),
         tint: kindTints[input.kind],
         pinned,
+        revealed: pinned,
         author: input.author ?? 'dm',
         linked: input.linked ?? [],
         updatedAt: Date.now(),
@@ -323,7 +336,27 @@ export function togglePin(campaignId: string, entityId: string) {
   update(campaignId, {
     ...current,
     entities: current.entities.map(entity =>
-      entity.id === entityId ? { ...entity, pinned: !entity.pinned } : entity,
+      entity.id === entityId
+        ? { ...entity, pinned: !entity.pinned, revealed: entity.pinned ? entity.revealed : true }
+        : entity,
+    ),
+  });
+}
+
+/**
+ * Reveals an entry to the players' journal, or hides it again. Hiding also takes it off the
+ * campaign page, since a pinned entry is always revealed.
+ */
+export function toggleReveal(campaignId: string, entityId: string) {
+  const current = currentFor(campaignId);
+  update(campaignId, {
+    ...current,
+    entities: current.entities.map(entity =>
+      entity.id === entityId
+        ? entity.revealed || entity.pinned
+          ? { ...entity, revealed: false, pinned: false }
+          : { ...entity, revealed: true }
+        : entity,
     ),
   });
 }

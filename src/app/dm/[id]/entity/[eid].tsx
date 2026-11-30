@@ -13,6 +13,7 @@ import {
   entityKindLabels,
   setEntityImage,
   togglePin,
+  toggleReveal,
   updateEntity,
   useDm,
   type DmEntity,
@@ -49,6 +50,7 @@ export default function DmEntityScreen() {
       campaignId={id}
       entity={entity}
       onTogglePin={() => togglePin(id, entity.id)}
+      onToggleReveal={() => toggleReveal(id, entity.id)}
       onBack={leave}
     />
   );
@@ -58,10 +60,11 @@ type DetailProps = {
   campaignId: string;
   entity: DmEntity;
   onTogglePin: () => void;
+  onToggleReveal: () => void;
   onBack: () => void;
 };
 
-function EntityDetail({ campaignId, entity, onTogglePin, onBack }: DetailProps) {
+function EntityDetail({ campaignId, entity, onTogglePin, onToggleReveal, onBack }: DetailProps) {
   const labels = entityFieldLabels[entity.kind];
   const kindLabel = entityKindLabels[entity.kind];
   const router = useRouter();
@@ -107,6 +110,15 @@ function EntityDetail({ campaignId, entity, onTogglePin, onBack }: DetailProps) 
       onBack={onBack}
     >
       <EntityImageEditor entity={entity} onChange={uri => setEntityImage(campaignId, entity.id, uri)} />
+
+      <View style={styles.pinRow}>
+        <PinToggle
+          pinned={entity.revealed === true || entity.pinned}
+          onToggle={onToggleReveal}
+          title={entity.title}
+          labels={{ on: 'Revealed', off: 'Hidden' }}
+        />
+      </View>
 
       <View style={styles.pinRow}>
         <PinToggle pinned={entity.pinned} onToggle={onTogglePin} title={entity.title} />

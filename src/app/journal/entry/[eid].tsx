@@ -5,7 +5,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { EntityEditForm, type EntityFormValues } from '../../../components/EntityEditForm';
 import { EntityAvatar } from '../../../components/EntityAvatar';
 import { EntityImageEditor } from '../../../components/EntityImageEditor';
+import { PinToggle } from '../../../components/PinToggle';
 import { Kicker, PaperCard } from '../../../components/PaperCard';
+import { toggleJournalPin, useJournalPins } from '../../../data/journalPins';
 import { SheetScaffold } from '../../../components/SheetScaffold';
 import { campaign } from '../../../data/campaign';
 import {
@@ -40,6 +42,7 @@ export default function JournalEntryScreen() {
 function EntryDetail({ entry }: { entry: DmEntity }) {
   const dm = useDm(campaign.id);
   const [editing, setEditing] = useState(false);
+  const journalPins = useJournalPins();
   const directory = characterDirectory(dm.entities);
   const involved = directory.filter(person => entry.linked.includes(person.id));
   const canEdit = entry.author === 'player';
@@ -58,6 +61,15 @@ function EntryDetail({ entry }: { entry: DmEntity }) {
           <Kicker>{entry.subtitle ? `${entityKindLabels[entry.kind]} · ${entry.subtitle}` : entityKindLabels[entry.kind]}</Kicker>
           <Text style={styles.title}>{entry.title}</Text>
         </View>
+      </View>
+
+      <View style={styles.pinRow}>
+        <PinToggle
+          pinned={journalPins.includes(entry.id)}
+          onToggle={() => toggleJournalPin(entry.id)}
+          title={entry.title}
+          labels={{ on: 'Pinned to my list', off: 'Pin to my list' }}
+        />
       </View>
 
       {canEdit ? (
@@ -111,6 +123,10 @@ function EntryDetail({ entry }: { entry: DmEntity }) {
 }
 
 const styles = StyleSheet.create({
+  pinRow: {
+    alignItems: 'flex-start',
+    marginBottom: 8,
+  },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
