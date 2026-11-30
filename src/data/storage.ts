@@ -12,6 +12,16 @@ export async function readStorage(key: string): Promise<string | null> {
   return AsyncStorage.getItem(key);
 }
 
+export async function removeStorage(key: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(key);
+    }
+    return;
+  }
+  await AsyncStorage.removeItem(key);
+}
+
 export async function writeStorage(key: string, value: string): Promise<void> {
   if (Platform.OS === 'web') {
     if (typeof localStorage !== 'undefined') {
