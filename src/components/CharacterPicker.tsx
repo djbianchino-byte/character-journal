@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   },
   mark: {
     width: 14,
-    fontSize: 9,
+    fontSize: 11,
     color: colors.muted,
   },
   markOn: {

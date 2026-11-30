@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primary: {
-    borderColor: '#1c2a17',
+    borderColor: colors.greenDeep,
     backgroundColor: colors.green,
   },
   secondary: {
@@ -57,5 +57,72 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 20,
     color: colors.ink,
+  },
+});
+
+type SmallButtonProps = {
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+};
+
+/** Compact button for inline actions such as Send, Save or Retry. Keeps the 44pt touch height. */
+export function SmallButton({ label, onPress, primary, disabled, accessibilityLabel }: SmallButtonProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
+      hitSlop={6}
+      style={({ pressed }) => [
+        smallStyles.base,
+        primary ? smallStyles.primary : smallStyles.secondary,
+        disabled && smallStyles.disabled,
+        pressed && !disabled && smallStyles.pressed,
+      ]}
+    >
+      <Text style={primary ? smallStyles.primaryText : smallStyles.secondaryText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const smallStyles = StyleSheet.create({
+  base: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primary: {
+    borderColor: colors.greenDeep,
+    backgroundColor: colors.green,
+  },
+  secondary: {
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  primaryText: {
+    fontFamily: fonts.display,
+    fontSize: 16,
+    lineHeight: 19,
+    color: colors.goldLight,
+  },
+  secondaryText: {
+    fontFamily: fonts.display,
+    fontSize: 16,
+    lineHeight: 19,
+    color: colors.ink,
+  },
+  disabled: {
+    opacity: 0.45,
+  },
+  pressed: {
+    opacity: 0.75,
   },
 });

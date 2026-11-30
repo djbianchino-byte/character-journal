@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   },
   region: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.3,
     textTransform: 'uppercase',

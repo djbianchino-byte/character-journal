@@ -85,6 +85,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   cancel: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 8,
     paddingHorizontal: 6,
   },

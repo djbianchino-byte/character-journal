@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   coinLabel: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(233, 211, 155, 0.45)',
   },
   attuneGlyph: {
-    fontSize: 9,
+    fontSize: 11,
     color: colors.muted,
   },
   attuneGlyphFilled: {
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   },
   attuneLabel: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 13,
     color: colors.ink,
     textAlign: 'center',
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   attuneNote: {
     marginTop: 8,
     fontFamily: fonts.body,
-    fontSize: 10.5,
+    fontSize: 11,
     lineHeight: 14,
     color: colors.muted,
   },

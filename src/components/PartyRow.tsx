@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   youText: {
     fontFamily: fonts.body,
-    fontSize: 8,
+    fontSize: 11,
     letterSpacing: 1,
     color: colors.ink,
   },

@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   kind: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 13,
     letterSpacing: 1.2,
     textTransform: 'uppercase',

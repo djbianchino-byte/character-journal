@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   mark: {
-    fontSize: 8,
+    fontSize: 11,
     color: colors.muted,
   },
   markOn: {
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.1,
     textTransform: 'uppercase',

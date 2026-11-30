@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: '#1c2a17',
+    borderColor: colors.greenDeep,
     backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',

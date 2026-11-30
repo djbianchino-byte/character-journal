@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
   },
   dateMonth: {
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 13,
     letterSpacing: 1.4,
     color: colors.muted,
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 13,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
   },
   lootLabel: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',

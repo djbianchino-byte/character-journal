@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { colors, fonts, radius } from '../theme';
+import { SmallButton } from './AddButton';
 
 const dice = [4, 6, 8, 10, 12, 20, 100];
 
@@ -10,7 +11,7 @@ type Props = {
   onLog: (die: string, result: number) => void;
 };
 
-/** For physical dice: pick the die and type the number that came up. */
+/** For physical dice: pick the die and type the number that came up. Opens as a sheet so the transcript keeps its room. */
 export function LiveRollLogger({ speakerName, onLog }: Props) {
   const [open, setOpen] = useState(false);
   const [die, setDie] = useState(20);
@@ -27,8 +28,8 @@ export function LiveRollLogger({ speakerName, onLog }: Props) {
     setValue('');
   }
 
-  if (!open) {
-    return (
+  return (
+    <>
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
@@ -37,67 +38,62 @@ export function LiveRollLogger({ speakerName, onLog }: Props) {
       >
         <Text style={styles.toggleText}>Log a roll for {speakerName} ▸</Text>
       </Pressable>
-    );
-  }
 
-  return (
-    <View style={styles.panel}>
-      <View style={styles.head}>
-        <Text style={styles.label}>Log a roll for {speakerName}</Text>
-        <Pressable onPress={() => setOpen(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close roll log">
-          <Text style={styles.close}>✕</Text>
-        </Pressable>
-      </View>
+      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
+        <View style={styles.root}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityLabel="Close roll log" />
+          <View style={styles.sheet} accessibilityRole="none">
+            <View style={styles.head}>
+              <Text style={styles.label}>Log a roll for {speakerName}</Text>
+              <Pressable onPress={() => setOpen(false)} hitSlop={16} accessibilityRole="button" accessibilityLabel="Close roll log">
+                <Text style={styles.close}>✕</Text>
+              </Pressable>
+            </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dice}>
-        {dice.map(sides => {
-          const active = sides === die;
-          return (
-            <Pressable
-              key={sides}
-              onPress={() => setDie(sides)}
-              accessibilityRole="button"
-              accessibilityLabel={`Select d${sides}`}
-              accessibilityState={{ selected: active }}
-              style={[styles.die, active && styles.dieActive]}
-            >
-              <Text style={[styles.dieText, active && styles.dieTextActive]}>d{sides}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dice}>
+              {dice.map(sides => {
+                const active = sides === die;
+                return (
+                  <Pressable
+                    key={sides}
+                    onPress={() => setDie(sides)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Select d${sides}`}
+                    accessibilityState={{ selected: active }}
+                    style={[styles.die, active && styles.dieActive]}
+                  >
+                    <Text style={[styles.dieText, active && styles.dieTextActive]}>d{sides}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
 
-      <View style={styles.entry}>
-        <TextInput
-          value={value}
-          onChangeText={next => setValue(next.replace(/[^0-9]/g, ''))}
-          onSubmitEditing={submit}
-          keyboardType="number-pad"
-          placeholder={`Result, 1–${die * 10 > 100 ? 100 : die}`}
-          placeholderTextColor={colors.muted}
-          accessibilityLabel="Rolled result"
-          style={styles.input}
-          maxLength={3}
-        />
-        <Pressable
-          onPress={submit}
-          disabled={!valid}
-          accessibilityRole="button"
-          accessibilityLabel="Log roll"
-          accessibilityState={{ disabled: !valid }}
-          style={({ pressed }) => [styles.log, !valid && styles.logDisabled, pressed && valid && styles.pressed]}
-        >
-          <Text style={styles.logText}>Log d{die}</Text>
-        </Pressable>
-      </View>
-    </View>
+            <View style={styles.entry}>
+              <TextInput
+                value={value}
+                onChangeText={next => setValue(next.replace(/[^0-9]/g, ''))}
+                onSubmitEditing={submit}
+                keyboardType="number-pad"
+                placeholder={`Result, 1–${die * 10 > 100 ? 100 : die}`}
+                placeholderTextColor={colors.muted}
+                accessibilityLabel="Rolled result"
+                style={styles.input}
+                maxLength={3}
+              />
+              <SmallButton label={`Log d${die}`} primary disabled={!valid} onPress={submit} />
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   toggle: {
     alignSelf: 'flex-start',
-    paddingVertical: 4,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   toggleText: {
     fontFamily: fonts.display,
@@ -106,13 +102,20 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textDecorationLine: 'underline',
   },
-  panel: {
-    gap: 8,
+  root: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: colors.scrim,
+  },
+  sheet: {
+    gap: 10,
+    padding: 16,
+    paddingBottom: 28,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
     borderWidth: 1,
-    borderColor: colors.borderSoft,
-    borderRadius: radius.card,
-    backgroundColor: colors.card,
-    padding: 10,
+    borderColor: colors.border,
+    backgroundColor: colors.cardSolid,
   },
   head: {
     flexDirection: 'row',
@@ -121,8 +124,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.body,
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 11,
+    lineHeight: 14,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
     color: colors.muted,
@@ -138,7 +141,7 @@ const styles = StyleSheet.create({
   },
   die: {
     width: 52,
-    height: 34,
+    height: 44,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.card,
@@ -161,37 +164,22 @@ const styles = StyleSheet.create({
   },
   entry: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   input: {
     flex: 1,
+    minHeight: 44,
     fontFamily: fonts.numeral,
     fontSize: 18,
     lineHeight: 22,
     color: colors.ink,
-    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: 3,
     paddingHorizontal: 10,
     paddingVertical: 6,
-  },
-  log: {
-    paddingHorizontal: 14,
-    justifyContent: 'center',
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: '#1c2a17',
-    backgroundColor: colors.green,
-  },
-  logDisabled: {
-    opacity: 0.45,
-  },
-  logText: {
-    fontFamily: fonts.display,
-    fontSize: 15,
-    lineHeight: 18,
-    color: colors.goldLight,
   },
   pressed: {
     opacity: 0.75,

@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     color: colors.ink,
-    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: 3,

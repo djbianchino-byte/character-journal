@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   spellStatLabel: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   },
   slotDotText: {
     fontFamily: fonts.numeral,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 12,
     color: colors.ink,
   },

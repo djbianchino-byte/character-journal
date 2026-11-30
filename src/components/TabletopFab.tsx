@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: '#1c2a17',
+    borderColor: colors.greenDeep,
     backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',

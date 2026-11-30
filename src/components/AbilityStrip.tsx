@@ -113,11 +113,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(61, 32, 0, 0.45)',
   },
   diamond: {
-    fontSize: 8,
+    fontSize: 11,
     color: colors.ink,
   },
   sideDiamond: {
-    fontSize: 5,
+    fontSize: 11,
     color: colors.ink,
     opacity: 0.75,
   },

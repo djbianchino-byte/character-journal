@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   },
   column: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   },
   columnBonus: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   },
   marker: {
     width: 18,
-    fontSize: 9,
+    fontSize: 11,
     color: colors.muted,
     opacity: 0.6,
   },
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   ability: {
     width: 38,
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 13,
     letterSpacing: 1,
     textAlign: 'center',
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   legend: {
     marginTop: 9,
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 14,
     color: colors.muted,
     opacity: 0.85,

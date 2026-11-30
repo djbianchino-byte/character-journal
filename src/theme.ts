@@ -42,6 +42,11 @@ export const colors = {
   backdrop: '#1d1710',
   scrim: 'rgba(24, 14, 4, 0.55)',
   shadow: '#2b1a08',
+
+  greenDeep: '#1c2a17',
+  inkDeep: '#2a1600',
+  inputBg: 'rgba(255, 252, 246, 0.85)',
+  goldWash: 'rgba(233, 211, 155, 0.4)',
 } as const;
 
 export const fonts = {

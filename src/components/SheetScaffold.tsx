@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   classBadgeText: {
     fontFamily: fonts.numeral,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 12,
     color: colors.ink,
   },
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   },
   hpLabel: {
     fontFamily: fonts.body,
-    fontSize: 8,
+    fontSize: 11,
     lineHeight: 10,
     letterSpacing: 1.1,
     color: colors.muted,
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
   },
   tempLabel: {
     fontFamily: fonts.body,
-    fontSize: 4.5,
+    fontSize: 11,
     lineHeight: 5,
     letterSpacing: 0.4,
     color: colors.muted,

@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
   },
   bullet: {
-    fontSize: 6,
+    fontSize: 11,
     color: colors.goldDark,
     marginTop: 6,
   },
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   label: {
     marginTop: 6,
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     color: colors.ink,
-    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: 3,

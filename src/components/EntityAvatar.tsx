@@ -28,7 +28,7 @@ export function EntityAvatar({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: imageUri ? '#2a1600' : tint,
+          backgroundColor: imageUri ? colors.inkDeep : tint,
         },
       ]}
     >

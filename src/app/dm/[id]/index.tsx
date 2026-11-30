@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { AddButton } from '../../../components/AddButton';
+import { AddButton, SmallButton } from '../../../components/AddButton';
 import { AddFab } from '../../../components/AddFab';
 import { DmCreateSheet } from '../../../components/DmCreateSheet';
 import { EntityCard } from '../../../components/EntityCard';
@@ -226,14 +226,11 @@ export default function DmCampaignScreen() {
                 accessibilityLabel="Search"
                 style={styles.searchInput}
               />
-              <Pressable
-                onPress={() => setSort(current => (current === 'recent' ? 'alpha' : 'recent'))}
-                accessibilityRole="button"
+              <SmallButton
+                label={sort === 'recent' ? 'Recent' : 'A–Z'}
                 accessibilityLabel={sort === 'recent' ? 'Sorted by recent. Switch to A to Z' : 'Sorted A to Z. Switch to recent'}
-                style={styles.filter}
-              >
-                <Text style={styles.filterText}>{sort === 'recent' ? 'Recent' : 'A–Z'}</Text>
-              </Pressable>
+                onPress={() => setSort(current => (current === 'recent' ? 'alpha' : 'recent'))}
+              />
             </View>
 
             {visibleEntities(currentKind).length === 0 ? (
@@ -365,14 +362,7 @@ function NextSessionBody({ campaignId, session, live }: NextSessionCardProps) {
             >
               <Text style={styles.cancelText}>Cancel</Text>
             </Pressable>
-            <Pressable
-              onPress={save}
-              accessibilityRole="button"
-              accessibilityLabel="Save next session"
-              style={({ pressed }) => [styles.save, pressed && styles.dim]}
-            >
-              <Text style={styles.saveText}>Save</Text>
-            </Pressable>
+            <SmallButton label="Save" primary accessibilityLabel="Save next session" onPress={save} />
           </View>
         </View>
       ) : (
@@ -454,7 +444,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     marginTop: 6,
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -465,7 +455,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     color: colors.ink,
-    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: 3,
@@ -533,7 +523,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     color: colors.ink,
-    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: 3,
@@ -541,7 +531,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   filter: {
-    height: 34,
+    height: 44,
     paddingHorizontal: 12,
     justifyContent: 'center',
     borderRadius: radius.card,
@@ -602,7 +592,7 @@ const styles = StyleSheet.create({
   },
   pinnedToggle: {
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 13,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -626,7 +616,7 @@ const styles = StyleSheet.create({
   },
   pinKind: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 13,
     letterSpacing: 1.2,
     textTransform: 'uppercase',

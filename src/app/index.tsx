@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.2,
     color: colors.goldLight,
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: '#1c2a17',
+    borderColor: colors.greenDeep,
     backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',

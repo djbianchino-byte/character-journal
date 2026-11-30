@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { SmallButton } from '../components/AddButton';
 import { PaperCard } from '../components/PaperCard';
 import { PaperScreen } from '../components/PaperScreen';
 import { addCampaign, useCampaigns } from '../data/campaignList';
@@ -63,16 +64,9 @@ export default function OnboardingScreen() {
           multiline
         />
 
-        <Pressable
-          onPress={create}
-          disabled={!canCreate}
-          accessibilityRole="button"
-          accessibilityLabel="Join the table"
-          accessibilityState={{ disabled: !canCreate }}
-          style={({ pressed }) => [styles.join, !canCreate && styles.disabled, pressed && canCreate && styles.pressed]}
-        >
-          <Text style={styles.joinText}>Join the table</Text>
-        </Pressable>
+        <View style={styles.joinRow}>
+          <SmallButton label="Join the table" primary disabled={!canCreate} onPress={create} />
+        </View>
         {!canCreate ? <Text style={styles.hint}>Give your character a name and a class to continue.</Text> : null}
       </PaperCard>
     </PaperScreen>
@@ -113,7 +107,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -124,7 +118,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     color: colors.ink,
-    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: 3,
@@ -140,7 +134,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: '#1c2a17',
+    borderColor: colors.greenDeep,
     backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',
@@ -156,6 +150,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  joinRow: {
+    alignItems: 'center',
+    marginTop: 6,
   },
   hint: {
     marginTop: 8,

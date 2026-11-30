@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SmallButton } from './AddButton';
+
 import {
   addRoll,
   addSpeech,
@@ -30,12 +32,14 @@ type Props = {
   isDm: boolean;
   /** Fixed transcript height when shown inside a scrolling page. Otherwise it fills the space. */
   transcriptHeight?: number;
+  /** True while this device is still loading the table for the first time. */
+  loading?: boolean;
   onOpenLore?: () => void;
   onEnded: () => void;
 };
 
 /** The running session: timer, focus, transcript, and this device's controls. */
-export function LiveSession({ campaignId, isDm, transcriptHeight, onOpenLore, onEnded }: Props) {
+export function LiveSession({ campaignId, isDm, transcriptHeight, loading, onOpenLore, onEnded }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const session = useActiveSession(campaignId);
@@ -59,7 +63,7 @@ export function LiveSession({ campaignId, isDm, transcriptHeight, onOpenLore, on
   if (!session) {
     return (
       <View style={styles.column}>
-        <Text style={styles.body}>The table is not live right now.</Text>
+        <Text style={styles.body}>{loading ? 'Connecting to the table…' : 'The table is not live right now.'}</Text>
       </View>
     );
   }
@@ -150,22 +154,16 @@ export function LiveSession({ campaignId, isDm, transcriptHeight, onOpenLore, on
         <View style={styles.errorBox} accessibilityLiveRegion="polite">
           <Text style={styles.errorText}>{recorder.error.message}</Text>
           <View style={styles.errorActions}>
-            <Pressable
-              onPress={() => recorder.start(recorder.error?.speakerId ?? meId, activeSession.id)}
-              accessibilityRole="button"
+            <SmallButton
+              label="Retry"
               accessibilityLabel="Retry recording"
-              style={({ pressed }) => [styles.errorButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.errorButtonText}>Retry</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => recorder.clearError()}
-              accessibilityRole="button"
+              onPress={() => recorder.start(recorder.error?.speakerId ?? meId, activeSession.id)}
+            />
+            <SmallButton
+              label="Type instead"
               accessibilityLabel="Type the entry instead"
-              style={({ pressed }) => [styles.errorButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.errorButtonText}>Type instead</Text>
-            </Pressable>
+              onPress={() => recorder.clearError()}
+            />
           </View>
         </View>
       ) : null}
@@ -207,16 +205,7 @@ export function LiveSession({ campaignId, isDm, transcriptHeight, onOpenLore, on
           style={styles.input}
           returnKeyType="send"
         />
-        <Pressable
-          onPress={submitDraft}
-          disabled={!draft.trim()}
-          accessibilityRole="button"
-          accessibilityLabel="Send"
-          accessibilityState={{ disabled: !draft.trim() }}
-          style={({ pressed }) => [styles.send, !draft.trim() && styles.sendDisabled, pressed && draft.trim() && styles.pressed]}
-        >
-          <Text style={styles.sendText}>Send</Text>
-        </Pressable>
+        <SmallButton label="Send" primary disabled={!draft.trim()} onPress={submitDraft} />
       </View>
 
       <LiveEndDialog visible={endOpen} busy={ending} onCancel={() => setEndOpen(false)} onConfirm={endNow} />
@@ -370,7 +359,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     color: colors.ink,
-    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: 3,
@@ -382,7 +371,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: '#1c2a17',
+    borderColor: colors.greenDeep,
     backgroundColor: colors.green,
   },
   sendDisabled: {

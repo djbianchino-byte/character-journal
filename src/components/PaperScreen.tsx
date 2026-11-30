@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Image,
   ImageBackground,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -49,6 +50,7 @@ export function PaperScreen({
       <View style={[styles.sheet, framed ? styles.sheetFramed : styles.sheetFull]}>
         <ImageBackground source={paper} resizeMode="cover" style={styles.paper}>
           <SafeAreaView edges={['top']} style={styles.safe}>
+            <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <View style={styles.header}>
               {onBack ? (
                 <Pressable
@@ -70,6 +72,7 @@ export function PaperScreen({
               <ScrollView
                 contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}
                 showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
               >
                 {children}
               </ScrollView>
@@ -82,6 +85,7 @@ export function PaperScreen({
                 {overlay}
               </View>
             ) : null}
+            </KeyboardAvoidingView>
           </SafeAreaView>
         </ImageBackground>
       </View>

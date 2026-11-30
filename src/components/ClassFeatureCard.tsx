@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   label: {
     marginTop: 6,
     fontFamily: fonts.body,
-    fontSize: 9,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
     color: colors.ink,
-    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: 3,
@@ -206,12 +206,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   chargeGlyph: {
-    fontSize: 7,
+    fontSize: 11,
     color: colors.goldDark,
   },
   chargeText: {
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 13,
     letterSpacing: 0.8,
     textTransform: 'uppercase',

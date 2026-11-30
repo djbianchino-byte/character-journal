@@ -21,6 +21,7 @@ export function LiveSpeakers({ me, recording, onToggleRecord }: Props) {
       </View>
       <Pressable
         onPress={onToggleRecord}
+        hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={recording ? `Stop recording ${me.name}` : `Record ${me.name}`}
         accessibilityState={{ selected: recording }}
@@ -67,6 +68,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   record: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,

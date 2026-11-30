@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   bubbleDm: {
     alignSelf: 'flex-end',
     backgroundColor: colors.green,
-    borderColor: '#1c2a17',
+    borderColor: colors.greenDeep,
   },
   bubblePlayer: {
     alignSelf: 'flex-start',
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   },
   time: {
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 13,
     color: colors.muted,
   },
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   },
   focusedTag: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.goldDark,
     borderRadius: 6,
-    backgroundColor: 'rgba(233, 211, 155, 0.4)',
+    backgroundColor: colors.goldWash,
     paddingHorizontal: 12,
     paddingVertical: 8,
     gap: 4,
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   },
   rollLabel: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   },
   loreKind: {
     fontFamily: fonts.body,
-    fontSize: 9.5,
+    fontSize: 11,
     lineHeight: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   },
   interimName: {
     fontFamily: fonts.body,
-    fontSize: 10,
+    fontSize: 11,
     lineHeight: 13,
     letterSpacing: 1,
     textTransform: 'uppercase',
