@@ -64,6 +64,7 @@ type DetailProps = {
 function EntityDetail({ campaignId, entity, onTogglePin, onBack }: DetailProps) {
   const labels = entityFieldLabels[entity.kind];
   const kindLabel = entityKindLabels[entity.kind];
+  const router = useRouter();
   const activeSession = useActiveSession(campaignId);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(entity.title);
@@ -108,18 +109,19 @@ function EntityDetail({ campaignId, entity, onTogglePin, onBack }: DetailProps) 
       </View>
 
       {activeSession ? (
-        <View style={styles.pinRow}>
+        <View style={styles.focusRow}>
           <AddButton
             label="Focus at the table"
             primary
-            onPress={() =>
+            onPress={() => {
               addNote(
                 activeSession.id,
                 DM_SPEAKER_ID,
                 entity.body ? `${entity.title}\n\n${entity.body}` : entity.title,
                 true,
-              )
-            }
+              );
+              router.push(`/live/${campaignId}?as=dm` as never);
+            }}
           />
         </View>
       ) : null}
@@ -221,6 +223,10 @@ const styles = StyleSheet.create({
   pinRow: {
     alignItems: 'flex-end',
     marginBottom: 4,
+  },
+  focusRow: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   body: {
     fontFamily: fonts.body,

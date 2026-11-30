@@ -219,3 +219,5 @@ $$;
 
 revoke all on function public.join_campaign(text, text, text, text) from public;
 grant execute on function public.join_campaign(text, text, text, text) to authenticated;
+
+notify pgrst, 'reload schema';

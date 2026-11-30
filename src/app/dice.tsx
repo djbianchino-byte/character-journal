@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { campaign } from '../data/campaign';
 import { attacks } from '../data/features';
@@ -92,7 +92,7 @@ export default function DiceScreen() {
           },
         ]}
       >
-        <ScrollView style={styles.card} showsVerticalScrollIndicator={false}>
+        <View style={styles.card}>
         <View style={styles.head}>
           <View>
             <Text style={styles.kicker}>AT THE TABLE</Text>
@@ -194,7 +194,7 @@ export default function DiceScreen() {
         >
           <Text style={styles.rollText}>Roll {selected}</Text>
         </Pressable>
-        </ScrollView>
+        </View>
       </View>
     </View>
   );
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.card,
-    padding: 16,
+    padding: 12,
     shadowColor: '#000000',
     shadowOpacity: 0.45,
     shadowRadius: 22,
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   section: {
-    marginTop: 14,
+    marginTop: 10,
     marginBottom: 6,
     fontFamily: fonts.body,
     fontSize: 9.5,
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   die: {
     width: 68,
-    height: 58,
+    height: 46,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.card,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 7,
+    paddingVertical: 5,
     paddingHorizontal: 4,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSoft,
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     backgroundColor: 'rgba(233, 211, 155, 0.4)',
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 6,
   },
   resultTotal: {
     fontFamily: fonts.numeral,
@@ -388,8 +388,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   rollButton: {
-    marginTop: 12,
-    height: 46,
+    marginTop: 10,
+    height: 42,
     borderRadius: radius.card,
     backgroundColor: colors.green,
     borderWidth: 1,
