@@ -41,17 +41,35 @@ const unsupported: SpeechProvider = {
   stop() {},
 };
 
-function createWebProvider(Recognition: RecognitionConstructor): SpeechProvider {
-  let recognition: RecognitionLike | null = null;
-  let listening = false;
+/** Recognition that ends this quickly, several times in a row, is failing rather than pausing. */
+const RAPID_END_MS = 1000;
+const MAX_RAPID_ENDS = 3;
 
-  function attach(onEvent: (event: SpeechEvent) => void) {
+function createWebProvider(Recognition: RecognitionConstructor): SpeechProvider {
+  let current: RecognitionLike | null = null;
+
+  function release(instance: RecognitionLike) {
+    if (current === instance) {
+      current = null;
+    }
+    try {
+      instance.stop();
+    } catch {
+      // The instance may already have stopped.
+    }
+  }
+
+  function run(onEvent: (event: SpeechEvent) => void) {
     const instance = new Recognition();
+    let startedAt = Date.now();
+    let rapidEnds = 0;
     instance.lang = 'en-US';
     instance.continuous = true;
     instance.interimResults = false;
+    current = instance;
 
     instance.onresult = event => {
+      rapidEnds = 0;
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
         const result = event.results[index];
         if (result.isFinal) {
@@ -61,45 +79,60 @@ function createWebProvider(Recognition: RecognitionConstructor): SpeechProvider 
     };
 
     instance.onerror = event => {
-      if (!listening) {
+      // Events from a replaced instance are ignored.
+      if (current !== instance) {
         return;
       }
       // Silence and deliberate stops are not failures.
       if (event.error === 'no-speech' || event.error === 'aborted') {
         return;
       }
-      listening = false;
+      current = null;
       onEvent({ type: 'error', code: toCode(event.error) });
     };
 
     // The browser ends recognition after pauses, so keep it going while the speaker is still on.
+    // Ending again straight away means it cannot run here, so stop instead of looping.
     instance.onend = () => {
-      if (listening) {
+      if (current !== instance) {
+        return;
+      }
+      rapidEnds = Date.now() - startedAt < RAPID_END_MS ? rapidEnds + 1 : 0;
+      if (rapidEnds >= MAX_RAPID_ENDS) {
+        current = null;
+        onEvent({ type: 'error', code: 'failed' });
+        return;
+      }
+      startedAt = Date.now();
+      try {
         instance.start();
+      } catch {
+        current = null;
+        onEvent({ type: 'error', code: 'failed' });
       }
     };
 
-    return instance;
+    try {
+      instance.start();
+    } catch {
+      current = null;
+      onEvent({ type: 'error', code: 'failed' });
+    }
   }
 
   return {
     supported: true,
     unsupportedReason: '',
     start(onEvent) {
-      recognition?.stop();
-      listening = true;
-      recognition = attach(onEvent);
-      try {
-        recognition.start();
-      } catch {
-        listening = false;
-        onEvent({ type: 'error', code: 'failed' });
+      if (current) {
+        release(current);
       }
+      run(onEvent);
     },
     stop() {
-      listening = false;
-      recognition?.stop();
-      recognition = null;
+      if (current) {
+        release(current);
+      }
     },
   };
 }

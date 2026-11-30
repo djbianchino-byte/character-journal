@@ -115,7 +115,7 @@ export default function LiveSessionScreen() {
     endSession(activeSession.id);
     setEndOpen(false);
     setEnding(false);
-    router.replace('/character' as never);
+    router.replace((isDm ? `/dm/${campaignId}` : '/character') as never);
   }
 
   return (
