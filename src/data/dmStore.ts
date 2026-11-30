@@ -46,6 +46,8 @@ export type DmEntity = {
   linked: string[];
   /** Portrait that replaces the initials bubble, once added. */
   imageUri?: string;
+  /** When the entry was last created or changed. Used to sort by recent. */
+  updatedAt?: number;
 };
 
 type CampaignDm = {
@@ -285,6 +287,7 @@ export function addEntity(
         pinned,
         author: input.author ?? 'dm',
         linked: input.linked ?? [],
+        updatedAt: Date.now(),
       },
     ],
   });
@@ -308,6 +311,7 @@ export function updateEntity(
             body: patch.body?.trim() ?? entity.body,
             facts: patch.facts ?? entity.facts,
             linked: patch.linked ?? entity.linked,
+            updatedAt: Date.now(),
           }
         : entity,
     ),
@@ -330,7 +334,7 @@ export function setEntityImage(campaignId: string, entityId: string, imageUri: s
   update(campaignId, {
     ...current,
     entities: current.entities.map(entity =>
-      entity.id === entityId ? { ...entity, imageUri: imageUri ?? undefined } : entity,
+      entity.id === entityId ? { ...entity, imageUri: imageUri ?? undefined, updatedAt: Date.now() } : entity,
     ),
   });
 }

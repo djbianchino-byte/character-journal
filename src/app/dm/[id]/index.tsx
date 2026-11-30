@@ -53,7 +53,7 @@ export default function DmCampaignScreen() {
   useCampaignSync(item, 'dm', null);
   const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState('');
-  const [alpha, setAlpha] = useState(false);
+  const [sort, setSort] = useState<'recent' | 'alpha'>('recent');
 
   const active: DmTab = tabs.some(entry => entry.key === tab) ? (tab as DmTab) : 'campaign';
 
@@ -107,7 +107,10 @@ export default function DmCampaignScreen() {
       }
       return [entity.title, entity.subtitle, entity.body].some(text => text.toLowerCase().includes(searchText));
     });
-    return alpha ? [...matches].sort((a, b) => a.title.localeCompare(b.title)) : matches;
+    if (sort === 'alpha') {
+      return [...matches].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return [...matches].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
   }
 
   return (
@@ -224,27 +227,28 @@ export default function DmCampaignScreen() {
                 style={styles.searchInput}
               />
               <Pressable
-                onPress={() => setAlpha(current => !current)}
+                onPress={() => setSort(current => (current === 'recent' ? 'alpha' : 'recent'))}
                 accessibilityRole="button"
-                accessibilityLabel="Sort alphabetically"
-                accessibilityState={{ selected: alpha }}
-                style={[styles.filter, alpha && styles.filterOn]}
+                accessibilityLabel={sort === 'recent' ? 'Sorted by recent. Switch to A to Z' : 'Sorted A to Z. Switch to recent'}
+                style={styles.filter}
               >
-                <Text style={[styles.filterText, alpha && styles.filterTextOn]}>A–Z</Text>
+                <Text style={styles.filterText}>{sort === 'recent' ? 'Recent' : 'A–Z'}</Text>
               </Pressable>
             </View>
 
             {visibleEntities(currentKind).length === 0 ? (
               <Text style={styles.empty}>{searchText ? 'No matches.' : 'Nothing here yet.'}</Text>
             ) : (
-              visibleEntities(currentKind).map(entity => (
+              <View style={styles.listGap}>
+              {visibleEntities(currentKind).map(entity => (
                 <EntityCard
                   key={entity.id}
                   entity={entity}
                   onPress={() => openEntity(entity)}
                   onTogglePin={() => togglePin(campaignId, entity.id)}
                 />
-              ))
+              ))}
+              </View>
             )}
           </View>
         ) : null}
@@ -545,18 +549,15 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
-  filterOn: {
-    backgroundColor: colors.green,
-    borderColor: '#1c2a17',
+  listGap: {
+    marginTop: 12,
+    gap: 8,
   },
   filterText: {
     fontFamily: fonts.display,
     fontSize: 15,
     lineHeight: 18,
     color: colors.ink,
-  },
-  filterTextOn: {
-    color: colors.goldLight,
   },
   bodyHead: {
     flexDirection: 'row',
