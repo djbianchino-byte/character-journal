@@ -137,8 +137,6 @@ export function LiveSession({ campaignId, isDm, transcriptHeight, onOpenLore, on
         </View>
       </View>
 
-      {isDm ? <Text style={styles.hint}>Hold a message to focus it for the table.</Text> : null}
-
       {recorder.speakerId ? (
         <Text style={styles.recBadge} accessibilityLiveRegion="polite">
           ● Recording {me.name}

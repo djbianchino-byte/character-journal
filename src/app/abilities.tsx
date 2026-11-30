@@ -4,6 +4,7 @@ import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import { AbilitiesPanel } from '../components/AbilitiesPanel';
 import { DiceFab } from '../components/DiceFab';
+import { TabletopFab } from '../components/TabletopFab';
 import { useSheetFrame } from '../components/useSheetFrame';
 import { colors, fonts, radius } from '../theme';
 
@@ -85,6 +86,7 @@ export default function AbilitiesScreen() {
         style={{ position: 'absolute', top: frame.top, left: frame.left, width: frame.width, height: frame.height }}
       >
         <DiceFab style={styles.dice} />
+        <TabletopFab style={styles.tabletop} />
       </View>
     </View>
   );
@@ -161,5 +163,10 @@ const styles = StyleSheet.create({
     bottom: 10,
     width: 72,
     height: 72,
+  },
+  tabletop: {
+    position: 'absolute',
+    right: 10,
+    bottom: 92,
   },
 });

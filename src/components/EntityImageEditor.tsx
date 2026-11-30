@@ -30,9 +30,6 @@ export function EntityImageEditor({ entity, onChange }: Props) {
         accessibilityLabel={`Change image for ${entity.title}`}
       />
       <View style={styles.body}>
-        <Text style={styles.hint}>
-          {entity.imageUri ? 'Image in place of the initials.' : 'Add an image to replace the initials.'}
-        </Text>
         <View style={styles.links}>
           <Pressable onPress={choose} accessibilityRole="button" hitSlop={6}>
             <Text style={styles.link}>{entity.imageUri ? 'Change image' : 'Add image'}</Text>

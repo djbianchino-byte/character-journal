@@ -1,14 +1,14 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Text } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { LiveSession } from '../../components/LiveSession';
 import { PaperCard } from '../../components/PaperCard';
 import { PaperScreen } from '../../components/PaperScreen';
+import { Text } from 'react-native';
 import { useCampaigns } from '../../data/campaignList';
 import { useCampaignSync } from '../../data/sessionSync';
 import { identityFor } from '../../data/sessionStore';
 
-/** The DM's live session. Players run their session from their character screen. */
+/** The running session. The DM opens it from the DM screen; players from the floating tabletop button. */
 export default function LiveSessionScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string; as?: string }>();
@@ -23,7 +23,7 @@ export default function LiveSessionScreen() {
       router.back();
       return;
     }
-    router.replace('/' as never);
+    router.replace('/character' as never);
   }
 
   if (!item) {
@@ -36,17 +36,18 @@ export default function LiveSessionScreen() {
     );
   }
 
-  if (!isDm) {
-    return <Redirect href={'/character' as never} />;
-  }
-
   return (
-    <PaperScreen kicker={`Dungeon master · ${item.title}`} title="Live session" onBack={leave} scroll={false}>
+    <PaperScreen
+      kicker={`${isDm ? 'Dungeon master' : 'At the table'} · ${item.title}`}
+      title="Live session"
+      onBack={leave}
+      scroll={false}
+    >
       <LiveSession
         campaignId={campaignId}
-        isDm
-        onOpenLore={() => router.push(`/dm/${campaignId}` as never)}
-        onEnded={() => router.replace(`/dm/${campaignId}` as never)}
+        isDm={isDm}
+        onOpenLore={isDm ? () => router.push(`/dm/${campaignId}` as never) : undefined}
+        onEnded={() => router.replace((isDm ? `/dm/${campaignId}` : '/character') as never)}
       />
     </PaperScreen>
   );

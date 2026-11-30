@@ -2,14 +2,13 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { InfoRow, Kicker, PaperCard } from '../components/PaperCard';
-import { LiveSession } from '../components/LiveSession';
 import { SheetScaffold } from '../components/SheetScaffold';
 import { passivePerception, useAbilityScores } from '../data/abilitiesStore';
 import { campaign } from '../data/campaign';
 import { useCampaigns } from '../data/campaignList';
 import { character } from '../data/character';
 import { useCampaignSync } from '../data/sessionSync';
-import { identityFor, useActiveSession } from '../data/sessionStore';
+import { identityFor } from '../data/sessionStore';
 import { colors, fonts } from '../theme';
 
 export default function OverviewScreen() {
@@ -23,29 +22,11 @@ export default function OverviewScreen() {
     place: 'The Last Hearth',
   };
   const when = [session.month, session.day].filter(Boolean).join(' ');
-  const live = useActiveSession(campaign.id);
   useCampaignSync(
     campaigns.find(entry => entry.id === campaign.id),
     'player',
     identityFor(campaign.id),
   );
-
-  if (live) {
-    // During a session the sheet stays available through its rail and ability strip.
-    return (
-      <SheetScaffold variant="home">
-        <View style={styles.hero}>
-          <Kicker>{campaign.title} · Session 12 · Live</Kicker>
-        </View>
-        <LiveSession
-          campaignId={campaign.id}
-          isDm={false}
-          transcriptHeight={300}
-          onEnded={() => undefined}
-        />
-      </SheetScaffold>
-    );
-  }
 
   return (
     <SheetScaffold variant="home">

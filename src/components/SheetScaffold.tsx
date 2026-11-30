@@ -20,6 +20,7 @@ import { journalSections, type JournalSection } from '../data/journal';
 import { colors, fonts, radius, SHEET_WIDTH } from '../theme';
 import { AbilityStrip } from './AbilityStrip';
 import { DiceFab } from './DiceFab';
+import { TabletopFab } from './TabletopFab';
 import { GoldHeader } from './GoldHeader';
 import { setAbilityCollapsed, setHeaderCompact } from './headerMode';
 
@@ -199,6 +200,7 @@ export function SheetScaffold({ children, variant = 'page', active, journalSecti
                 ) : null}
 
                 <DiceFab style={styles.dice} />
+                <TabletopFab style={styles.tabletop} />
               </View>
             </View>
           </SafeAreaView>
@@ -462,6 +464,11 @@ const styles = StyleSheet.create({
     bottom: 10,
     width: 72,
     height: 72,
+  },
+  tabletop: {
+    position: 'absolute',
+    right: 10,
+    bottom: 92,
   },
 
 });
