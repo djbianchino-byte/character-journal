@@ -1,13 +1,19 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatDuration } from '../../../components/LiveTimer';
 import { PaperCard } from '../../../components/PaperCard';
 import { PaperScreen } from '../../../components/PaperScreen';
 import { useCampaigns } from '../../../data/campaignList';
-import { useDm } from '../../../data/dmStore';
 import { formatDay, sessionLength } from '../../../data/sessionDisplay';
-import { useArchivedSessions, useSessionEntries, type Session } from '../../../data/sessionStore';
+import {
+  deleteArchivedSession,
+  useArchivedSessions,
+  useSessionEntries,
+  useSessionNumbers,
+  type Session,
+} from '../../../data/sessionStore';
 import { colors, fonts } from '../../../theme';
 
 export default function SessionArchiveScreen() {
@@ -15,8 +21,9 @@ export default function SessionArchiveScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const campaigns = useCampaigns();
   const item = campaigns.find(entry => entry.id === id);
-  const dm = useDm(id);
+  const numbers = useSessionNumbers(id);
   const sessions = useArchivedSessions(id);
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   function leave() {
     if (router.canGoBack()) {
@@ -45,14 +52,24 @@ export default function SessionArchiveScreen() {
           </Text>
         </PaperCard>
       ) : (
-        sessions.map((session, index) => (
-          <ArchiveRow
-            key={session.id}
-            session={session}
-            number={dm.sessionsHeld + (sessions.length - index)}
-            onOpen={() => router.push(`/dm/${id}/archive/${session.id}` as never)}
-          />
-        ))
+        <PaperCard>
+          {sessions.map((session, index) => (
+            <ArchiveRow
+              key={session.id}
+              session={session}
+              number={numbers.get(session.id) ?? 0}
+              last={index === sessions.length - 1}
+              confirming={confirming === session.id}
+              onOpen={() => router.push(`/dm/${id}/archive/${session.id}` as never)}
+              onAskDelete={() => setConfirming(session.id)}
+              onCancelDelete={() => setConfirming(null)}
+              onConfirmDelete={() => {
+                deleteArchivedSession(session.id);
+                setConfirming(null);
+              }}
+            />
+          ))}
+        </PaperCard>
       )}
     </PaperScreen>
   );
@@ -61,34 +78,66 @@ export default function SessionArchiveScreen() {
 type RowProps = {
   session: Session;
   number: number;
+  last: boolean;
+  confirming: boolean;
   onOpen: () => void;
+  onAskDelete: () => void;
+  onCancelDelete: () => void;
+  onConfirmDelete: () => void;
 };
 
-function ArchiveRow({ session, number, onOpen }: RowProps) {
+function ArchiveRow({
+  session,
+  number,
+  last,
+  confirming,
+  onOpen,
+  onAskDelete,
+  onCancelDelete,
+  onConfirmDelete,
+}: RowProps) {
   const entries = useSessionEntries(session.id);
-  const rolls = entries.filter(entry => entry.type === 'roll').length;
-  const pinned = entries.filter(entry => entry.isPinned).length;
 
   return (
-    <PaperCard>
+    <View style={[styles.row, !last && styles.divider]}>
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
         accessibilityLabel={`Open session ${number}`}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.open, pressed && styles.pressed]}
       >
-        <View style={styles.rowHead}>
-          <Text style={styles.rowTitle}>Session {number}</Text>
-          <Text style={styles.chevron}>›</Text>
-        </View>
-        <Text style={styles.meta}>
-          {formatDay(session.startedAt)} · {formatDuration(sessionLength(session))}
-        </Text>
-        <Text style={styles.meta}>
-          {entries.length} entries · {rolls} rolls · {pinned} pinned
+        <Text style={styles.title}>Session {number}</Text>
+        <Text style={styles.meta} numberOfLines={1}>
+          {formatDay(session.startedAt)} · {formatDuration(sessionLength(session))} · {entries.length} lines
         </Text>
       </Pressable>
-    </PaperCard>
+
+      {confirming ? (
+        <View style={styles.confirm}>
+          <Pressable
+            onPress={onConfirmDelete}
+            accessibilityRole="button"
+            accessibilityLabel={`Confirm delete session ${number}`}
+            hitSlop={6}
+          >
+            <Text style={styles.danger}>Delete</Text>
+          </Pressable>
+          <Pressable onPress={onCancelDelete} accessibilityRole="button" accessibilityLabel="Cancel delete" hitSlop={6}>
+            <Text style={styles.cancel}>Cancel</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable
+          onPress={onAskDelete}
+          accessibilityRole="button"
+          accessibilityLabel={`Delete session ${number}`}
+          hitSlop={10}
+          style={styles.remove}
+        >
+          <Text style={styles.removeText}>×</Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -100,28 +149,58 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   row: {
-    gap: 4,
-  },
-  rowHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 8,
+    paddingVertical: 6,
   },
-  rowTitle: {
-    fontFamily: fonts.display,
-    fontSize: 22,
-    lineHeight: 25,
-    color: colors.ink,
+  divider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderSoft,
   },
-  chevron: {
+  open: {
+    flex: 1,
+    minWidth: 0,
+  },
+  title: {
     fontFamily: fonts.display,
-    fontSize: 19,
+    fontSize: 17,
+    lineHeight: 20,
     color: colors.ink,
   },
   meta: {
     fontFamily: fonts.body,
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontSize: 11.5,
+    lineHeight: 15,
+    color: colors.muted,
+  },
+  remove: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removeText: {
+    fontFamily: fonts.body,
+    fontSize: 18,
+    lineHeight: 20,
+    color: colors.muted,
+  },
+  confirm: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  danger: {
+    fontFamily: fonts.display,
+    fontSize: 15,
+    lineHeight: 18,
+    color: colors.hp,
+  },
+  cancel: {
+    fontFamily: fonts.display,
+    fontSize: 15,
+    lineHeight: 18,
     color: colors.muted,
   },
   pressed: {

@@ -8,11 +8,11 @@ import { LiveTranscript, type TranscriptHandle } from '../../../../components/Li
 import { PaperCard } from '../../../../components/PaperCard';
 import { PaperScreen } from '../../../../components/PaperScreen';
 import { useCampaigns } from '../../../../data/campaignList';
-import { useDm } from '../../../../data/dmStore';
 import { formatDay, sessionLength } from '../../../../data/sessionDisplay';
 import {
   speakersFor,
   useArchivedSessions,
+  useSessionNumbers,
   useSessionEntries,
 } from '../../../../data/sessionStore';
 import { colors, fonts } from '../../../../theme';
@@ -22,7 +22,7 @@ export default function ArchivedSessionScreen() {
   const { id, sid } = useLocalSearchParams<{ id: string; sid: string }>();
   const campaigns = useCampaigns();
   const item = campaigns.find(entry => entry.id === id);
-  const dm = useDm(id);
+  const numbers = useSessionNumbers(id);
   const sessions = useArchivedSessions(id);
   const session = sessions.find(entry => entry.id === sid);
   const entries = useSessionEntries(session?.id ?? null);
@@ -46,7 +46,7 @@ export default function ArchivedSessionScreen() {
     );
   }
 
-  const number = dm.sessionsHeld + (sessions.length - sessions.indexOf(session));
+  const number = numbers.get(session.id) ?? 0;
   const speakers = speakersFor(id);
   const pinned = entries
     .filter(entry => entry.isPinned)

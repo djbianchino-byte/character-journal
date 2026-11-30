@@ -230,3 +230,17 @@ alter table public.entries drop constraint if exists entries_type_check;
 alter table public.entries add constraint entries_type_check check (type in ('speech', 'roll', 'note', 'lore'));
 
 notify pgrst, 'reload schema';
+
+-- Update: the DM can delete archived sessions (their transcripts go with them) ---
+
+drop policy if exists sessions_delete on public.sessions;
+create policy sessions_delete on public.sessions
+  for delete using (public.is_dm(campaign_id) and status = 'archived');
+
+notify pgrst, 'reload schema';
+
+-- Update: sessions keep their number ("Session 14") --------------------------
+
+alter table public.sessions add column if not exists session_number integer;
+
+notify pgrst, 'reload schema';

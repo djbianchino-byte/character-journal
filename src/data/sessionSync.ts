@@ -58,7 +58,7 @@ export function useCampaignSync(
     async function refresh() {
       const [next, members] = await Promise.all([fetchCampaignState(id as string), fetchMembers(id as string)]);
       if (!cancelled) {
-        applyRemote(next.sessions, next.entries);
+        applyRemote(id as string, next.sessions, next.entries);
         applyMembers(id as string, members);
       }
     }

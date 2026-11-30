@@ -335,6 +335,11 @@ export function setEntityImage(campaignId: string, entityId: string, imageUri: s
   });
 }
 
+/** Sessions run before live sessions were tracked, for numbering new sessions. */
+export function sessionsHeldFor(campaignId: string) {
+  return state[campaignId]?.sessionsHeld ?? 0;
+}
+
 /** DM content for one campaign: its entities and sessions held before tracking began. */
 export function useDm(campaignId: string) {
   const all = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);

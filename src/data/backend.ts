@@ -7,6 +7,7 @@ type SessionRow = {
   started_at: string;
   ended_at: string | null;
   status: 'active' | 'archived';
+  session_number: number | null;
 };
 
 type EntryRow = {
@@ -34,6 +35,7 @@ function toSession(row: SessionRow): Session {
     startedAt: Date.parse(row.started_at),
     endedAt: row.ended_at ? Date.parse(row.ended_at) : null,
     status: row.status,
+    number: row.session_number ?? undefined,
   };
 }
 
@@ -124,6 +126,7 @@ export async function pushSession(session: Session) {
     campaign_id: session.campaignId,
     started_at: new Date(session.startedAt).toISOString(),
     status: 'active',
+    session_number: session.number ?? null,
     started_by: user.id,
   });
   if (error) {
@@ -137,6 +140,15 @@ export async function pushSessionEnd(sessionId: string, endedAt: number) {
     .from('sessions')
     .update({ status: 'archived', ended_at: new Date(endedAt).toISOString() })
     .eq('id', sessionId);
+  if (error) {
+    throw error;
+  }
+}
+
+/** Removes an archived session; its transcript goes with it (entries cascade on the server). */
+export async function pushSessionDelete(sessionId: string) {
+  await ensureSignedIn();
+  const { error } = await supabase.from('sessions').delete().eq('id', sessionId);
   if (error) {
     throw error;
   }

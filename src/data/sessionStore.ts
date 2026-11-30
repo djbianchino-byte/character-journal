@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
-import { pushEntry, pushPin, pushSession, pushSessionEnd } from './backend';
+import { pushEntry, pushPin, pushSession, pushSessionDelete, pushSessionEnd } from './backend';
 import { campaign } from './campaign';
+import { sessionsHeldFor } from './dmStore';
 import { readStorage, writeStorage } from './storage';
 
 export type SessionStatus = 'active' | 'archived';
@@ -13,6 +14,10 @@ export type Session = {
   startedAt: number;
   endedAt: number | null;
   status: SessionStatus;
+  /** True once the server has confirmed the session. Only confirmed sessions can be removed by a refresh. */
+  synced?: boolean;
+  /** The session's number ("Session 14"). Fixed when it starts, so deleting another session never renumbers it. */
+  number?: number;
 };
 
 export type RollData = {
@@ -143,18 +148,49 @@ export async function hydrateSessions() {
 }
 
 /**
- * Merges sessions and entries from the server. A session this device has already
- * archived stays archived, even if an older server copy still says active.
+ * Merges a campaign's sessions and entries from the server. A session this device has
+ * already archived stays archived, even if an older server copy still says active.
+ * Archived sessions the server no longer has (deleted on another device) are removed here.
  */
-export function applyRemote(sessions: Session[], entries: Entry[]) {
+export function applyRemote(campaignId: string, sessions: Session[], entries: Entry[]) {
+  const remoteIds = new Set(sessions.map(entry => entry.id));
   const mergedSessions = new Map(state.sessions.map(entry => [entry.id, entry]));
   sessions.forEach(remote => {
     const local = mergedSessions.get(remote.id);
-    mergedSessions.set(remote.id, local?.status === 'archived' && remote.status === 'active' ? local : remote);
+    mergedSessions.set(remote.id, local?.status === 'archived' && remote.status === 'active' ? local : { ...remote, number: remote.number ?? local?.number, synced: true });
   });
+  const removed = new Set<string>();
+  mergedSessions.forEach((local, id) => {
+    if (local.campaignId === campaignId && local.status === 'archived' && local.synced && !remoteIds.has(id)) {
+      removed.add(id);
+    }
+  });
+  removed.forEach(id => mergedSessions.delete(id));
   const mergedEntries = new Map(state.entries.map(entry => [entry.id, entry]));
   entries.forEach(entry => mergedEntries.set(entry.id, entry));
-  commit({ ...state, sessions: [...mergedSessions.values()], entries: [...mergedEntries.values()] });
+  const keptEntries = [...mergedEntries.values()].filter(entry => !removed.has(entry.sessionId));
+  commit({ ...state, sessions: [...mergedSessions.values()], entries: keptEntries });
+}
+
+function markSynced(sessionId: string) {
+  commit({
+    ...state,
+    sessions: state.sessions.map(s => (s.id === sessionId ? { ...s, synced: true } : s)),
+  });
+}
+
+/** Removes an archived session and its transcript from this device and from the table. */
+export function deleteArchivedSession(sessionId: string) {
+  const target = state.sessions.find(s => s.id === sessionId);
+  if (!target || target.status !== 'archived') {
+    return;
+  }
+  commit({
+    ...state,
+    sessions: state.sessions.filter(s => s.id !== sessionId),
+    entries: state.entries.filter(e => e.sessionId !== sessionId),
+  });
+  upload(() => pushSessionDelete(sessionId));
 }
 
 export function applyMembers(campaignId: string, members: Identity[]) {
@@ -163,6 +199,34 @@ export function applyMembers(campaignId: string, members: Identity[]) {
 
 export function setIdentity(campaignId: string, identity: Identity) {
   commit({ ...state, identities: { ...state.identities, [campaignId]: identity } });
+}
+
+/**
+ * Session numbers for one campaign. Sessions from before numbers were stored are
+ * numbered in the order they ran, after the sessions held before tracking began.
+ */
+function campaignSessionNumbers(source: SessionState, campaignId: string) {
+  const base = sessionsHeldFor(campaignId);
+  const ordered = source.sessions
+    .filter(s => s.campaignId === campaignId)
+    .sort((a, b) => a.startedAt - b.startedAt);
+  const numbers = new Map<string, number>();
+  let legacy = 0;
+  ordered.forEach(session => {
+    if (session.number !== undefined) {
+      numbers.set(session.id, session.number);
+    } else {
+      legacy += 1;
+      numbers.set(session.id, base + legacy);
+    }
+  });
+  return numbers;
+}
+
+/** The number each session in a campaign was given, keyed by session id. */
+export function useSessionNumbers(campaignId: string) {
+  const current = useSessionState();
+  return campaignSessionNumbers(current, campaignId);
 }
 
 function activeSessionIn(source: SessionState, campaignId: string) {
@@ -175,15 +239,17 @@ export function startSession(campaignId: string): Session {
   if (existing) {
     return existing;
   }
+  const numbers = campaignSessionNumbers(state, campaignId);
   const session: Session = {
     id: makeId('session'),
     campaignId,
     startedAt: Date.now(),
     endedAt: null,
     status: 'active',
+    number: Math.max(sessionsHeldFor(campaignId), ...numbers.values()) + 1,
   };
   commit({ ...state, sessions: [...state.sessions, session] });
-  upload(() => pushSession(session));
+  upload(() => pushSession(session).then(() => markSynced(session.id)));
   return session;
 }
 
@@ -200,7 +266,7 @@ export function endSession(sessionId: string): boolean {
       s.id === sessionId ? { ...s, status: 'archived', endedAt } : s,
     ),
   });
-  upload(() => pushSessionEnd(sessionId, endedAt));
+  upload(() => pushSessionEnd(sessionId, endedAt).then(() => markSynced(sessionId)));
   return true;
 }
 
