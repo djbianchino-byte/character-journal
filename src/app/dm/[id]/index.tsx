@@ -170,8 +170,8 @@ export default function DmCampaignScreen() {
                 style={styles.pinnedHead}
               >
                 <View style={styles.pinnedTitle}>
-                  <Text style={styles.pinnedLabel}>Session archive · {archivedCount}</Text>
-                  <Text style={styles.chevron}>›</Text>
+                  <Text style={styles.pinnedLabel}>Session archive Â· {archivedCount}</Text>
+                  <Text style={styles.chevron}>â€º</Text>
                 </View>
               </Pressable>
             </PaperCard>
@@ -232,7 +232,7 @@ export default function DmCampaignScreen() {
                 accessibilityLabel={sort === 'recent' ? 'Sorted by recent. Switch to A to Z' : 'Sorted A to Z. Switch to recent'}
                 style={styles.filter}
               >
-                <Text style={styles.filterText}>{sort === 'recent' ? 'Recent' : 'A–Z'}</Text>
+                <Text style={styles.filterText}>{sort === 'recent' ? 'Recent' : 'Aâ€“Z'}</Text>
               </Pressable>
             </View>
 
