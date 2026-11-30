@@ -1,13 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AddButton } from '../../../components/AddButton';
 import { AddFab } from '../../../components/AddFab';
 import { DmCreateSheet } from '../../../components/DmCreateSheet';
-import { DmPinSheet } from '../../../components/DmPinSheet';
 import { EntityCard } from '../../../components/EntityCard';
-import { EnvelopeIcon, PinIcon } from '../../../components/HeaderIcons';
+import { EnvelopeIcon } from '../../../components/HeaderIcons';
 import { PaperCard } from '../../../components/PaperCard';
 import { PaperScreen } from '../../../components/PaperScreen';
 import { PartyRow } from '../../../components/PartyRow';
@@ -53,7 +52,8 @@ export default function DmCampaignScreen() {
   const archivedCount = useArchivedSessionCount(id);
   useCampaignSync(item, 'dm', null);
   const [creating, setCreating] = useState(false);
-  const [pinSheet, setPinSheet] = useState(false);
+  const [query, setQuery] = useState('');
+  const [alpha, setAlpha] = useState(false);
 
   const active: DmTab = tabs.some(entry => entry.key === tab) ? (tab as DmTab) : 'campaign';
 
@@ -81,6 +81,7 @@ export default function DmCampaignScreen() {
   const pinned = dm.entities.filter(entry => entry.pinned);
 
   function changeTab(next: DmTab) {
+    setQuery('');
     router.setParams({ tab: next });
   }
 
@@ -97,31 +98,33 @@ export default function DmCampaignScreen() {
   }
 
   const currentKind = tabKind[active];
+  const searchText = query.trim().toLowerCase();
+
+  function visibleEntities(kind: EntityKind) {
+    const matches = listFor(kind).filter(entity => {
+      if (!searchText) {
+        return true;
+      }
+      return [entity.title, entity.subtitle, entity.body].some(text => text.toLowerCase().includes(searchText));
+    });
+    return alpha ? [...matches].sort((a, b) => a.title.localeCompare(b.title)) : matches;
+  }
 
   return (
     <PaperScreen
       kicker="Dungeon master"
       title={item.title}
       onBack={leave}
+      scroll={false}
       headerAction={
-        <View style={styles.headerActions}>
-          <Pressable
-            onPress={() => setPinSheet(true)}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel="Pin something to campaign"
-          >
-            <PinIcon />
-          </Pressable>
-          <Pressable
-            onPress={() => router.push(`/dm/${campaignId}/info` as never)}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel="Campaign info"
-          >
-            <EnvelopeIcon />
-          </Pressable>
-        </View>
+        <Pressable
+          onPress={() => router.push(`/dm/${campaignId}/info` as never)}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Campaign info"
+        >
+          <EnvelopeIcon />
+        </Pressable>
       }
       overlay={
         <>
@@ -135,64 +138,106 @@ export default function DmCampaignScreen() {
               }}
             />
           ) : null}
-          {pinSheet ? (
-            <DmPinSheet
-              campaignId={campaignId}
-              entities={dm.entities}
-              onClose={() => setPinSheet(false)}
-              onCreate={kind => {
-                setPinSheet(false);
-                addNew(kind, true);
-              }}
-            />
-          ) : null}
         </>
       }
     >
-      {activeSession ? (
-        <PaperCard label="Session running" style={styles.gap}>
-          <Text style={styles.body}>Open the tabletop to run the table. Lore is still here while you play.</Text>
-          <AddButton
-            label="Open the tabletop"
-            primary
-            onPress={() => router.push(`/live/${campaignId}?as=dm` as never)}
-          />
-        </PaperCard>
-      ) : null}
+      <TabRow tabs={tabs} active={active} onChange={changeTab} />
 
-      {activeSession ? null : (
-        <NextSessionCard campaignId={campaignId} session={item.nextSession} live={false} />
-      )}
-
-      <PaperCard style={styles.gap}>
-        <Pressable
-          onPress={() => router.push(`/dm/${campaignId}/archive` as never)}
-          accessibilityRole="button"
-          accessibilityLabel="Session archive"
-          style={styles.pinnedHead}
-        >
-          <View style={styles.pinnedTitle}>
-            <Text style={styles.pinnedLabel}>Session archive Â· {archivedCount}</Text>
-            <Text style={styles.chevron}>â€º</Text>
-          </View>
-        </Pressable>
-      </PaperCard>
-
-      <View style={styles.gap}>
-        <TabRow tabs={tabs} active={active} onChange={changeTab} />
-      </View>
-
-      {active === 'campaign' ? (
-        <View>
-          <PaperCard label="About">
-            <Text style={styles.body}>{item.description}</Text>
-          </PaperCard>
-
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {active === 'campaign' ? (
           <View style={styles.gap}>
-            {pinned.length === 0 ? (
-              <Text style={styles.empty}>Nothing is pinned to the campaign yet.</Text>
+            {activeSession ? (
+              <PaperCard label="Session running">
+                <Text style={styles.body}>Open the tabletop to run the table. Lore is still here while you play.</Text>
+                <AddButton
+                  label="Open the tabletop"
+                  primary
+                  onPress={() => router.push(`/live/${campaignId}?as=dm` as never)}
+                />
+              </PaperCard>
             ) : (
-              pinned.map(entity => (
+              <NextSessionCard campaignId={campaignId} session={item.nextSession} live={false} />
+            )}
+
+            <PaperCard style={styles.gap}>
+              <Pressable
+                onPress={() => router.push(`/dm/${campaignId}/archive` as never)}
+                accessibilityRole="button"
+                accessibilityLabel="Session archive"
+                style={styles.pinnedHead}
+              >
+                <View style={styles.pinnedTitle}>
+                  <Text style={styles.pinnedLabel}>Session archive · {archivedCount}</Text>
+                  <Text style={styles.chevron}>›</Text>
+                </View>
+              </Pressable>
+            </PaperCard>
+
+            <PaperCard label="About" style={styles.gap}>
+              <Text style={styles.body}>{item.description}</Text>
+            </PaperCard>
+
+            <View style={styles.gap}>
+              {pinned.length === 0 ? (
+                <Text style={styles.empty}>Nothing is pinned to the campaign yet.</Text>
+              ) : (
+                pinned.map(entity => (
+                  <EntityCard
+                    key={entity.id}
+                    entity={entity}
+                    onPress={() => openEntity(entity)}
+                    onTogglePin={() => togglePin(campaignId, entity.id)}
+                  />
+                ))
+              )}
+            </View>
+          </View>
+        ) : null}
+
+        {active === 'characters' && hasParty ? (
+          <View style={styles.gap}>
+            <PaperCard label="The party">
+              {campaign.roster.map(player => (
+                <PartyRow
+                  key={player.id}
+                  name={player.name}
+                  initial={player.initial}
+                  meta={player.meta}
+                  tint={player.tint}
+                  isYou={player.isYou}
+                  onPress={() => router.push(`/dm/${campaignId}/character/${player.id}` as never)}
+                />
+              ))}
+            </PaperCard>
+          </View>
+        ) : null}
+
+        {currentKind ? (
+          <View style={styles.gap}>
+            <View style={styles.searchRow}>
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={`Search ${tabs.find(tab => tab.key === active)?.label.toLowerCase() ?? ''}`}
+                placeholderTextColor={colors.muted}
+                accessibilityLabel="Search"
+                style={styles.searchInput}
+              />
+              <Pressable
+                onPress={() => setAlpha(current => !current)}
+                accessibilityRole="button"
+                accessibilityLabel="Sort alphabetically"
+                accessibilityState={{ selected: alpha }}
+                style={[styles.filter, alpha && styles.filterOn]}
+              >
+                <Text style={[styles.filterText, alpha && styles.filterTextOn]}>A–Z</Text>
+              </Pressable>
+            </View>
+
+            {visibleEntities(currentKind).length === 0 ? (
+              <Text style={styles.empty}>{searchText ? 'No matches.' : 'Nothing here yet.'}</Text>
+            ) : (
+              visibleEntities(currentKind).map(entity => (
                 <EntityCard
                   key={entity.id}
                   entity={entity}
@@ -202,47 +247,11 @@ export default function DmCampaignScreen() {
               ))
             )}
           </View>
-        </View>
-      ) : null}
-
-      {active === 'characters' && hasParty ? (
-        <View style={styles.gap}>
-          <PaperCard label="The party">
-            {campaign.roster.map(player => (
-              <PartyRow
-                key={player.id}
-                name={player.name}
-                initial={player.initial}
-                meta={player.meta}
-                tint={player.tint}
-                isYou={player.isYou}
-                onPress={() => router.push(`/dm/${campaignId}/character/${player.id}` as never)}
-              />
-            ))}
-          </PaperCard>
-        </View>
-      ) : null}
-
-      {currentKind ? (
-        <View style={styles.gap}>
-          {listFor(currentKind).length === 0 ? (
-            <Text style={styles.empty}>Nothing here yet.</Text>
-          ) : (
-            listFor(currentKind).map(entity => (
-              <EntityCard
-                key={entity.id}
-                entity={entity}
-                onPress={() => openEntity(entity)}
-                onTogglePin={() => togglePin(campaignId, entity.id)}
-              />
-            ))
-          )}
-        </View>
-      ) : null}
+        ) : null}
+      </ScrollView>
     </PaperScreen>
   );
 }
-
 type NextSessionCardProps = {
   campaignId: string;
   session: NextSession;
@@ -501,6 +510,53 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingTop: 11,
+    paddingBottom: 120,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 14,
+    lineHeight: 19,
+    color: colors.ink,
+    backgroundColor: 'rgba(255, 252, 246, 0.85)',
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    borderRadius: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  filter: {
+    height: 34,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  filterOn: {
+    backgroundColor: colors.green,
+    borderColor: '#1c2a17',
+  },
+  filterText: {
+    fontFamily: fonts.display,
+    fontSize: 15,
+    lineHeight: 18,
+    color: colors.ink,
+  },
+  filterTextOn: {
+    color: colors.goldLight,
   },
   bodyHead: {
     flexDirection: 'row',
