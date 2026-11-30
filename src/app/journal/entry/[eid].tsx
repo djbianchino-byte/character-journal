@@ -56,7 +56,7 @@ function EntryDetail({ entry }: { entry: DmEntity }) {
   return (
     <SheetScaffold journalSection={section}>
       <View style={styles.head}>
-        <EntityAvatar initial={entry.initial} tint={entry.tint} imageUri={entry.imageUri} size={56} />
+        <EntityAvatar initial={entry.initial} tint={entry.tint} imageUri={entry.imageUri} size={112} />
         <View style={styles.headText}>
           <Kicker>{entry.subtitle ? `${entityKindLabels[entry.kind]} · ${entry.subtitle}` : entityKindLabels[entry.kind]}</Kicker>
           <Text style={styles.title}>{entry.title}</Text>
@@ -73,7 +73,7 @@ function EntryDetail({ entry }: { entry: DmEntity }) {
       </View>
 
       {canEdit ? (
-        <EntityImageEditor entity={entry} onChange={uri => setEntityImage(campaign.id, entry.id, uri)} />
+        <EntityImageEditor entity={entry} size={116} onChange={uri => setEntityImage(campaign.id, entry.id, uri)} />
       ) : null}
 
       <PaperCard

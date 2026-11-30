@@ -109,7 +109,7 @@ function EntityDetail({ campaignId, entity, onTogglePin, onToggleReveal, onBack 
       title={entity.title}
       onBack={onBack}
     >
-      <EntityImageEditor entity={entity} onChange={uri => setEntityImage(campaignId, entity.id, uri)} />
+      <EntityImageEditor entity={entity} size={116} onChange={uri => setEntityImage(campaignId, entity.id, uri)} />
 
       <View style={styles.pinRow}>
         <PinToggle

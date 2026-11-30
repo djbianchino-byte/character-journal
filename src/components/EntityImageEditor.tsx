@@ -8,10 +8,12 @@ import { EntityAvatar } from './EntityAvatar';
 type Props = {
   entity: DmEntity;
   onChange: (imageUri: string | null) => void;
+  /** Width of the picture. Previews use the default; item pages pass a larger size. */
+  size?: number;
 };
 
 /** Lets the entry's owner swap the initials bubble for a dropped-in image. */
-export function EntityImageEditor({ entity, onChange }: Props) {
+export function EntityImageEditor({ entity, onChange, size = 58 }: Props) {
   async function choose() {
     const uri = await pickImage();
     if (uri) {
@@ -25,7 +27,7 @@ export function EntityImageEditor({ entity, onChange }: Props) {
         initial={entity.initial}
         tint={entity.tint}
         imageUri={entity.imageUri}
-        size={58}
+        size={size}
         onPress={choose}
         accessibilityLabel={`Change image for ${entity.title}`}
       />
