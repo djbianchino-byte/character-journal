@@ -26,6 +26,7 @@ import {
   useActiveSession,
   useSessionEntries,
 } from '../../data/sessionStore';
+import { useCampaignSync } from '../../data/sessionSync';
 import { colors, fonts, radius } from '../../theme';
 
 export default function LiveSessionScreen() {
@@ -36,6 +37,7 @@ export default function LiveSessionScreen() {
   const isDm = params.as === 'dm';
   const campaigns = useCampaigns();
   const item = campaigns.find(entry => entry.id === campaignId);
+  const sync = useCampaignSync(item, isDm ? 'dm' : 'player', localPlayerId());
   const session = useActiveSession(campaignId);
   const entries = useSessionEntries(session?.id ?? null);
   const speakers = speakersFor(campaignId);
@@ -151,6 +153,8 @@ export default function LiveSessionScreen() {
             </View>
           ) : null}
         </View>
+
+        {sync.error ? <Text style={styles.notice}>Not connected to the table: {sync.error}</Text> : null}
 
         {!recorder.supported ? (
           <Text style={styles.notice}>{recorder.unsupportedReason}</Text>

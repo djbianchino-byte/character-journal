@@ -20,6 +20,7 @@ import {
   type NextSession,
 } from '../../../data/campaignList';
 import { togglePin, useDm, type DmEntity, type EntityKind } from '../../../data/dmStore';
+import { useCampaignSync } from '../../../data/sessionSync';
 import { startSession, useActiveSession, useArchivedSessionCount } from '../../../data/sessionStore';
 import { colors, fonts, radius } from '../../../theme';
 
@@ -50,6 +51,7 @@ export default function DmCampaignScreen() {
   const dm = useDm(id);
   const activeSession = useActiveSession(id);
   const archivedCount = useArchivedSessionCount(id);
+  const sync = useCampaignSync(item, 'dm', 'dm');
   const [creating, setCreating] = useState(false);
   const [pinSheet, setPinSheet] = useState(false);
 
@@ -148,6 +150,12 @@ export default function DmCampaignScreen() {
       }
     >
       <NextSessionCard campaignId={campaignId} session={item.nextSession} live={activeSession !== null} />
+
+      {sync.error ? (
+        <PaperCard style={styles.gap}>
+          <Text style={styles.body}>Not connected to the table: {sync.error}</Text>
+        </PaperCard>
+      ) : null}
 
       <PaperCard style={styles.gap}>
         <Pressable

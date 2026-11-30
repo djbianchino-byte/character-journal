@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { pushEntry, pushPin, pushSession, pushSessionEnd } from './backend';
 import { campaign } from './campaign';
 import { readStorage, writeStorage } from './storage';
 
@@ -66,6 +67,27 @@ function makeId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/** Changes are kept on this device first. A failed upload is logged and retried on the next change. */
+function reportSyncError(error: unknown) {
+  console.warn('Table sync failed', error);
+}
+
+// Uploads run one after another, so a session always lands before its entries.
+let uploads: Promise<void> = Promise.resolve();
+
+function upload(task: () => Promise<void>) {
+  uploads = uploads.then(task).catch(reportSyncError);
+}
+
+/** Merges sessions and entries from the server. Newer copies replace local ones with the same id. */
+export function applyRemote(sessions: Session[], entries: Entry[]) {
+  const mergedSessions = new Map(state.sessions.map(entry => [entry.id, entry]));
+  sessions.forEach(entry => mergedSessions.set(entry.id, entry));
+  const mergedEntries = new Map(state.entries.map(entry => [entry.id, entry]));
+  entries.forEach(entry => mergedEntries.set(entry.id, entry));
+  commit({ sessions: [...mergedSessions.values()], entries: [...mergedEntries.values()] });
+}
+
 /**
  * Loads saved sessions. Called once from the root layout before the app renders.
  * Gives up after a short wait so a storage problem never blocks the whole app.
@@ -102,6 +124,7 @@ export function startSession(campaignId: string): Session {
     status: 'active',
   };
   commit({ ...state, sessions: [...state.sessions, session] });
+  upload(() => pushSession(session));
   return session;
 }
 
@@ -118,6 +141,7 @@ export function endSession(sessionId: string): boolean {
       s.id === sessionId ? { ...s, status: 'archived', endedAt } : s,
     ),
   });
+  upload(() => pushSessionEnd(sessionId, endedAt));
   return true;
 }
 
@@ -144,6 +168,7 @@ function appendEntry(
     pinnedAt: pinned ? now : null,
   };
   commit({ ...state, entries: [...state.entries, entry] });
+  upload(() => pushEntry(entry, session.campaignId));
   return entry;
 }
 
@@ -180,14 +205,13 @@ export function togglePinEntry(entryId: string) {
     return;
   }
   const now = Date.now();
+  const isPinned = !entry.isPinned;
+  const pinnedAt = isPinned ? now : null;
   commit({
     ...state,
-    entries: state.entries.map(e =>
-      e.id === entryId
-        ? { ...e, isPinned: !e.isPinned, pinnedAt: !e.isPinned ? now : null }
-        : e,
-    ),
+    entries: state.entries.map(e => (e.id === entryId ? { ...e, isPinned, pinnedAt } : e)),
   });
+  upload(() => pushPin(entryId, isPinned, pinnedAt));
 }
 
 export function useSessionState() {

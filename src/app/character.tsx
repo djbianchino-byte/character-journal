@@ -8,7 +8,8 @@ import { passivePerception, useAbilityScores } from '../data/abilitiesStore';
 import { campaign } from '../data/campaign';
 import { useCampaigns } from '../data/campaignList';
 import { character } from '../data/character';
-import { useActiveSession } from '../data/sessionStore';
+import { useCampaignSync } from '../data/sessionSync';
+import { localPlayerId, useActiveSession } from '../data/sessionStore';
 import { colors, fonts } from '../theme';
 
 export default function OverviewScreen() {
@@ -23,12 +24,19 @@ export default function OverviewScreen() {
   };
   const when = [session.month, session.day].filter(Boolean).join(' ');
   const live = useActiveSession(campaign.id);
+  const sync = useCampaignSync(
+    campaigns.find(entry => entry.id === campaign.id),
+    'player',
+    localPlayerId(),
+  );
 
   return (
     <SheetScaffold variant="home">
       <View style={styles.hero}>
         <Kicker>{campaign.title} · Session 12</Kicker>
       </View>
+
+      {sync.error ? <Text style={styles.metaSoft}>Not connected to the table: {sync.error}</Text> : null}
 
       {live ? (
         <PaperCard label="Session in progress" style={styles.gap}>
