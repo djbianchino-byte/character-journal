@@ -16,7 +16,7 @@ export default function LiveSessionScreen() {
   const isDm = params.as === 'dm';
   const campaigns = useCampaigns();
   const item = campaigns.find(entry => entry.id === campaignId);
-  const sync = useCampaignSync(item, isDm ? 'dm' : 'player', identityFor(campaignId));
+  useCampaignSync(item, isDm ? 'dm' : 'player', identityFor(campaignId));
 
   function leave() {
     if (router.canGoBack()) {
@@ -45,7 +45,6 @@ export default function LiveSessionScreen() {
       <LiveSession
         campaignId={campaignId}
         isDm
-        syncError={sync.error}
         onOpenLore={() => router.push(`/dm/${campaignId}` as never)}
         onEnded={() => router.replace(`/dm/${campaignId}` as never)}
       />

@@ -28,7 +28,6 @@ import { useSpeechRecorder } from './useSpeechRecorder';
 type Props = {
   campaignId: string;
   isDm: boolean;
-  syncError: string | null;
   /** Fixed transcript height when shown inside a scrolling page. Otherwise it fills the space. */
   transcriptHeight?: number;
   onOpenLore?: () => void;
@@ -36,7 +35,7 @@ type Props = {
 };
 
 /** The running session: timer, focus, transcript, and this device's controls. */
-export function LiveSession({ campaignId, isDm, syncError, transcriptHeight, onOpenLore, onEnded }: Props) {
+export function LiveSession({ campaignId, isDm, transcriptHeight, onOpenLore, onEnded }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const session = useActiveSession(campaignId);
@@ -146,7 +145,6 @@ export function LiveSession({ campaignId, isDm, syncError, transcriptHeight, onO
         </Text>
       ) : null}
 
-      {syncError ? <Text style={styles.notice}>Not connected to the table: {syncError}</Text> : null}
       {saveError ? <Text style={styles.notice}>Not saved to the table: {saveError}</Text> : null}
       {!recorder.supported ? <Text style={styles.notice}>{recorder.unsupportedReason}</Text> : null}
 

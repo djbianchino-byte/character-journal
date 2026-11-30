@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Asset } from 'expo-asset';
 
 import { campaign } from './campaign';
 import { character } from './character';
@@ -59,8 +60,31 @@ function initialFor(title: string) {
   return title.trim().charAt(0).toUpperCase() || '?';
 }
 
+/** Turns a bundled image into the address the app can display on every platform. */
+function assetUri(source: number): string | undefined {
+  return Asset.fromModule(source).uri;
+}
+
+/** Example campaign art (see assets/entities/CREDITS.md), keyed by the name with only letters kept. */
+const sampleImages: Record<string, string | undefined> = {
+  theironspire: assetUri(require('../../assets/entities/location-iron-spire.jpg')),
+  thefrozenpass: assetUri(require('../../assets/entities/location-frozen-pass.jpg')),
+  blackwoodforest: assetUri(require('../../assets/entities/location-blackwood-forest.jpg')),
+  thesilentfortress: assetUri(require('../../assets/entities/location-silent-fortress.jpg')),
+  eldridaspeak: assetUri(require('../../assets/entities/location-eldrida-peak.jpg')),
+  theshadowedvale: assetUri(require('../../assets/entities/location-shadowed-vale.jpg')),
+  thelasthearth: assetUri(require('../../assets/entities/location-last-hearth.jpg')),
+  theundercroft: assetUri(require('../../assets/entities/location-undercroft.jpg')),
+  thewailingcoast: assetUri(require('../../assets/entities/location-wailing-coast.png')),
+  bram: assetUri(require('../../assets/entities/character-bram.jpg')),
+  craden: assetUri(require('../../assets/entities/character-craden.jpg')),
+  sistermaerin: assetUri(require('../../assets/entities/character-sister-maerin.jpg')),
+  captainhald: assetUri(require('../../assets/entities/character-captain-hald.jpg')),
+};
+
 function seed(entity: Omit<DmEntity, 'author' | 'linked'>): DmEntity {
-  return { ...entity, author: 'dm', linked: [] };
+  const key = entity.title.toLowerCase().replace(/[^a-z]/g, '');
+  return { ...entity, author: 'dm', linked: [], imageUri: sampleImages[key] };
 }
 
 function seedEntities(): DmEntity[] {

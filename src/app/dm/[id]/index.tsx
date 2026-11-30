@@ -51,7 +51,7 @@ export default function DmCampaignScreen() {
   const dm = useDm(id);
   const activeSession = useActiveSession(id);
   const archivedCount = useArchivedSessionCount(id);
-  const sync = useCampaignSync(item, 'dm', null);
+  useCampaignSync(item, 'dm', null);
   const [creating, setCreating] = useState(false);
   const [pinSheet, setPinSheet] = useState(false);
 
@@ -163,12 +163,6 @@ export default function DmCampaignScreen() {
       {activeSession ? null : (
         <NextSessionCard campaignId={campaignId} session={item.nextSession} live={false} />
       )}
-
-      {sync.error ? (
-        <PaperCard style={styles.gap}>
-          <Text style={styles.body}>Not connected to the table: {sync.error}</Text>
-        </PaperCard>
-      ) : null}
 
       <PaperCard style={styles.gap}>
         <Pressable

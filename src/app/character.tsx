@@ -24,7 +24,7 @@ export default function OverviewScreen() {
   };
   const when = [session.month, session.day].filter(Boolean).join(' ');
   const live = useActiveSession(campaign.id);
-  const sync = useCampaignSync(
+  useCampaignSync(
     campaigns.find(entry => entry.id === campaign.id),
     'player',
     identityFor(campaign.id),
@@ -40,7 +40,6 @@ export default function OverviewScreen() {
         <LiveSession
           campaignId={campaign.id}
           isDm={false}
-          syncError={sync.error}
           transcriptHeight={300}
           onEnded={() => undefined}
         />
@@ -53,8 +52,6 @@ export default function OverviewScreen() {
       <View style={styles.hero}>
         <Kicker>{campaign.title} · Session 12</Kicker>
       </View>
-
-      {sync.error ? <Text style={styles.metaSoft}>Not connected to the table: {sync.error}</Text> : null}
 
       <PaperCard label="Next at the table" title="Session 13">
         <Text style={styles.meta}>
