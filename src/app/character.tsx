@@ -1,15 +1,15 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AddButton } from '../components/AddButton';
 import { InfoRow, Kicker, PaperCard } from '../components/PaperCard';
+import { LiveSession } from '../components/LiveSession';
 import { SheetScaffold } from '../components/SheetScaffold';
 import { passivePerception, useAbilityScores } from '../data/abilitiesStore';
 import { campaign } from '../data/campaign';
 import { useCampaigns } from '../data/campaignList';
 import { character } from '../data/character';
 import { useCampaignSync } from '../data/sessionSync';
-import { localPlayerId, useActiveSession } from '../data/sessionStore';
+import { identityFor, useActiveSession } from '../data/sessionStore';
 import { colors, fonts } from '../theme';
 
 export default function OverviewScreen() {
@@ -27,8 +27,26 @@ export default function OverviewScreen() {
   const sync = useCampaignSync(
     campaigns.find(entry => entry.id === campaign.id),
     'player',
-    localPlayerId(),
+    identityFor(campaign.id),
   );
+
+  if (live) {
+    // During a session the sheet stays available through its rail and ability strip.
+    return (
+      <SheetScaffold variant="home">
+        <View style={styles.hero}>
+          <Kicker>{campaign.title} · Session 12 · Live</Kicker>
+        </View>
+        <LiveSession
+          campaignId={campaign.id}
+          isDm={false}
+          syncError={sync.error}
+          transcriptHeight={300}
+          onEnded={() => undefined}
+        />
+      </SheetScaffold>
+    );
+  }
 
   return (
     <SheetScaffold variant="home">
@@ -37,17 +55,6 @@ export default function OverviewScreen() {
       </View>
 
       {sync.error ? <Text style={styles.metaSoft}>Not connected to the table: {sync.error}</Text> : null}
-
-      {live ? (
-        <PaperCard label="Session in progress" style={styles.gap}>
-          <Text style={styles.meta}>The table is live. Join to follow the transcript and dice.</Text>
-          <AddButton
-            label="Join the tabletop"
-            primary
-            onPress={() => router.push(`/live/${campaign.id}?as=player` as never)}
-          />
-        </PaperCard>
-      ) : null}
 
       <PaperCard label="Next at the table" title="Session 13">
         <Text style={styles.meta}>
@@ -80,20 +87,6 @@ const styles = StyleSheet.create({
   hero: {
     marginTop: 4,
     marginBottom: 18,
-  },
-  quote: {
-    marginTop: 7,
-    fontFamily: fonts.display,
-    fontSize: 27,
-    lineHeight: 32,
-    color: colors.ink,
-  },
-  attribution: {
-    marginTop: 4,
-    fontFamily: fonts.displayItalic,
-    fontSize: 15,
-    lineHeight: 19,
-    color: colors.muted,
   },
   meta: {
     fontFamily: fonts.body,

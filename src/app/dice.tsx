@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { campaign } from '../data/campaign';
 import { attacks } from '../data/features';
-import { addRoll, localPlayerId, useActiveSession } from '../data/sessionStore';
+import { addRoll, identityFor, useActiveSession } from '../data/sessionStore';
 import { useSheetFrame } from '../components/useSheetFrame';
 import { colors, fonts, radius } from '../theme';
 
@@ -67,7 +67,7 @@ export default function DiceScreen() {
     setResult(next);
     setHistory(current => [String(next.total), ...current].slice(0, 4));
     if (activeSession) {
-      addRoll(activeSession.id, localPlayerId(), next.dice, next.total);
+      addRoll(activeSession.id, identityFor(campaign.id).characterId, next.dice, next.total);
     }
   }
 
@@ -81,15 +81,18 @@ export default function DiceScreen() {
       />
 
       <View
+        pointerEvents="box-none"
         style={[
-          styles.card,
+          styles.wrap,
           {
             top: frame.anchor + 8,
+            bottom: frame.bottomGap + 20,
             left: frame.left + (frame.width - cardWidth) / 2,
             width: cardWidth,
           },
         ]}
       >
+        <ScrollView style={styles.card} showsVerticalScrollIndicator={false}>
         <View style={styles.head}>
           <View>
             <Text style={styles.kicker}>AT THE TABLE</Text>
@@ -191,6 +194,7 @@ export default function DiceScreen() {
         >
           <Text style={styles.rollText}>Roll {selected}</Text>
         </Pressable>
+        </ScrollView>
       </View>
     </View>
   );
@@ -205,8 +209,12 @@ const styles = StyleSheet.create({
     left: 0,
     backgroundColor: colors.scrim,
   },
-  card: {
+  wrap: {
     position: 'absolute',
+    justifyContent: 'flex-end',
+  },
+  card: {
+    flexGrow: 0,
     backgroundColor: colors.parchmentLight,
     borderWidth: 1,
     borderColor: colors.border,

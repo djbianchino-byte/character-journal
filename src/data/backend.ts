@@ -1,5 +1,5 @@
 import { ensureSignedIn, supabase } from './supabase';
-import type { Entry, Session } from './sessionStore';
+import type { Entry, Identity, Session } from './sessionStore';
 
 type SessionRow = {
   id: string;
@@ -63,12 +63,37 @@ export async function ensureDmMembership(campaign: { id: string; code: string; t
 }
 
 /** Joins a campaign with the invite code, playing as one character. */
-export async function joinCampaign(code: string, characterId: string) {
+export async function joinCampaign(code: string, identity: Identity) {
   await ensureSignedIn();
-  const { error } = await supabase.rpc('join_campaign', { p_code: code, p_character: characterId });
+  const { error } = await supabase.rpc('join_campaign', {
+    p_code: code,
+    p_character: identity.characterId,
+    p_name: identity.name,
+    p_meta: identity.meta,
+  });
   if (error) {
     throw error;
   }
+}
+
+/** Every player character in the campaign, so each device can name the speakers. */
+export async function fetchMembers(campaignId: string): Promise<Identity[]> {
+  const { data, error } = await supabase
+    .from('memberships')
+    .select('character_id, character_name, character_meta')
+    .eq('campaign_id', campaignId)
+    .eq('role', 'player')
+    .not('character_id', 'is', null);
+  if (error) {
+    throw error;
+  }
+  return (data as { character_id: string; character_name: string | null; character_meta: string | null }[]).map(
+    row => ({
+      characterId: row.character_id,
+      name: row.character_name ?? 'Player',
+      meta: row.character_meta ?? '',
+    }),
+  );
 }
 
 export async function fetchCampaignState(campaignId: string) {

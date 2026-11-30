@@ -141,9 +141,9 @@ function EntryItem({ entry, name, tint, isDmSpeaker, canPin, onTogglePin }: Item
       onPress={onTogglePin}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={`${entry.isPinned ? 'Unpin' : 'Pin'} this entry`}
+      accessibilityLabel={`${entry.isPinned ? 'Take off focus' : 'Focus on this entry'}`}
     >
-      <Text style={styles.pinAction}>{entry.isPinned ? 'Unpin' : 'Pin'}</Text>
+      <Text style={styles.pinAction}>{entry.isPinned ? 'Unfocus' : 'Focus'}</Text>
     </Pressable>
   ) : null;
 
@@ -162,7 +162,7 @@ function EntryItem({ entry, name, tint, isDmSpeaker, canPin, onTogglePin }: Item
           <Text style={styles.rollResult}>{entry.rollData.result}</Text>
         </View>
         <View style={styles.rollFoot}>
-          {entry.isPinned ? <Text style={styles.pinnedTag}>Pinned</Text> : <View />}
+          {entry.isPinned ? <Text style={styles.pinnedTag}>Focused</Text> : <View />}
           {pinControl}
         </View>
       </View>
@@ -192,7 +192,7 @@ function EntryItem({ entry, name, tint, isDmSpeaker, canPin, onTogglePin }: Item
       <Text style={[styles.text, onGreen && styles.onGreen]}>{entry.text}</Text>
       {entry.isPinned || canPin ? (
         <View style={styles.bubbleFoot}>
-          {entry.isPinned ? <Text style={[styles.pinnedTag, onGreen && styles.onGreenSoft]}>Pinned</Text> : <View />}
+          {entry.isPinned ? <Text style={[styles.pinnedTag, onGreen && styles.onGreenSoft]}>Focused</Text> : <View />}
           {pinControl}
         </View>
       ) : null}

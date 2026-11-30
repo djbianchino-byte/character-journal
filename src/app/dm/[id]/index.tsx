@@ -51,7 +51,7 @@ export default function DmCampaignScreen() {
   const dm = useDm(id);
   const activeSession = useActiveSession(id);
   const archivedCount = useArchivedSessionCount(id);
-  const sync = useCampaignSync(item, 'dm', 'dm');
+  const sync = useCampaignSync(item, 'dm', null);
   const [creating, setCreating] = useState(false);
   const [pinSheet, setPinSheet] = useState(false);
 
@@ -149,6 +149,17 @@ export default function DmCampaignScreen() {
         </>
       }
     >
+      {activeSession ? (
+        <PaperCard label="Session running" style={styles.gap}>
+          <Text style={styles.body}>Open the tabletop to run the table. Lore is still here while you play.</Text>
+          <AddButton
+            label="Open the tabletop"
+            primary
+            onPress={() => router.push(`/live/${campaignId}?as=dm` as never)}
+          />
+        </PaperCard>
+      ) : null}
+
       <NextSessionCard campaignId={campaignId} session={item.nextSession} live={activeSession !== null} />
 
       {sync.error ? (

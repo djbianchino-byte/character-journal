@@ -22,5 +22,8 @@ export function useSheetFrame() {
   // Just below the ability strip, so panels never cover the scores.
   const anchor = top + (framed ? 0 : insets.top) + headerHeight + strip;
 
-  return { framed, left, top, width: sheetWidth, height: sheetHeight, anchor };
+  // Space between the sheet's bottom edge and the bottom of the window.
+  const bottomGap = framed ? top : insets.bottom;
+
+  return { framed, left, top, width: sheetWidth, height: sheetHeight, anchor, bottomGap };
 }

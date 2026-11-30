@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PaperScreen } from '../components/PaperScreen';
-import { addCampaign } from '../data/campaignList';
 import { colors, fonts, paperShadow, radius } from '../theme';
 
 type Mode = 'code' | 'scan';
@@ -40,8 +39,8 @@ export default function JoinScreen() {
   }
 
   function join(value: string) {
-    addCampaign(value);
-    leave();
+    // Joining creates a character first, then the table is joined as that character.
+    router.push({ pathname: '/onboarding', params: { code: value.trim().toUpperCase() } } as never);
   }
 
   function handleScan(result: BarcodeScanningResult) {

@@ -30,20 +30,32 @@ export type Entry = {
   text: string;
   rollData: RollData | null;
   timestamp: number;
+  /** Focused at the table by the DM. */
   isPinned: boolean;
   pinnedAt: number | null;
+};
+
+/** The character a device plays as in one campaign. */
+export type Identity = {
+  characterId: string;
+  name: string;
+  meta: string;
 };
 
 type SessionState = {
   sessions: Session[];
   entries: Entry[];
+  /** Characters this device created or joined as, keyed by campaign id. */
+  identities: Record<string, Identity>;
+  /** Players who have joined each campaign, from the server. */
+  members: Record<string, Identity[]>;
 };
 
 export const DM_SPEAKER_ID = 'dm';
 
 const STORAGE_KEY = 'character-journal.sessions.v1';
 
-let state: SessionState = { sessions: [], entries: [] };
+let state: SessionState = { sessions: [], entries: [], identities: {}, members: {} };
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -67,43 +79,87 @@ function makeId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-/** Changes are kept on this device first. A failed upload is logged and retried on the next change. */
-function reportSyncError(error: unknown) {
-  console.warn('Table sync failed', error);
+// Save problems are shown to the user, so they are kept as state rather than only logged.
+let saveError: string | null = null;
+const saveListeners = new Set<() => void>();
+
+function setSaveError(next: string | null) {
+  if (saveError === next) {
+    return;
+  }
+  saveError = next;
+  saveListeners.forEach(listener => listener());
+}
+
+function subscribeSaveError(listener: () => void) {
+  saveListeners.add(listener);
+  return () => {
+    saveListeners.delete(listener);
+  };
+}
+
+function describeSaveError(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/row-level security/i.test(message)) {
+    return 'This device is not a member of this table with the right role. Join with the invite code, or use the DM device that created the table.';
+  }
+  return message;
 }
 
 // Uploads run one after another, so a session always lands before its entries.
 let uploads: Promise<void> = Promise.resolve();
 
 function upload(task: () => Promise<void>) {
-  uploads = uploads.then(task).catch(reportSyncError);
+  uploads = uploads
+    .then(task)
+    .then(() => setSaveError(null))
+    .catch(error => {
+      console.warn('Table sync failed', error);
+      setSaveError(describeSaveError(error));
+    });
 }
 
-/** Merges sessions and entries from the server. Newer copies replace local ones with the same id. */
-export function applyRemote(sessions: Session[], entries: Entry[]) {
-  const mergedSessions = new Map(state.sessions.map(entry => [entry.id, entry]));
-  sessions.forEach(entry => mergedSessions.set(entry.id, entry));
-  const mergedEntries = new Map(state.entries.map(entry => [entry.id, entry]));
-  entries.forEach(entry => mergedEntries.set(entry.id, entry));
-  commit({ sessions: [...mergedSessions.values()], entries: [...mergedEntries.values()] });
-}
-
-/**
- * Loads saved sessions. Called once from the root layout before the app renders.
- * Gives up after a short wait so a storage problem never blocks the whole app.
- */
+/** Loads saved sessions. Called once from the root layout before the app renders. */
 export async function hydrateSessions() {
   const timeout = new Promise<null>(resolve => setTimeout(() => resolve(null), 1500));
   try {
     const raw = await Promise.race([readStorage(STORAGE_KEY), timeout]);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SessionState>;
-      state = { sessions: parsed.sessions ?? [], entries: parsed.entries ?? [] };
+      state = {
+        sessions: parsed.sessions ?? [],
+        entries: parsed.entries ?? [],
+        identities: parsed.identities ?? {},
+        members: parsed.members ?? {},
+      };
     }
   } catch {
-    state = { sessions: [], entries: [] };
+    state = { sessions: [], entries: [], identities: {}, members: {} };
   }
   listeners.forEach(listener => listener());
+}
+
+/**
+ * Merges sessions and entries from the server. A session this device has already
+ * archived stays archived, even if an older server copy still says active.
+ */
+export function applyRemote(sessions: Session[], entries: Entry[]) {
+  const mergedSessions = new Map(state.sessions.map(entry => [entry.id, entry]));
+  sessions.forEach(remote => {
+    const local = mergedSessions.get(remote.id);
+    mergedSessions.set(remote.id, local?.status === 'archived' && remote.status === 'active' ? local : remote);
+  });
+  const mergedEntries = new Map(state.entries.map(entry => [entry.id, entry]));
+  entries.forEach(entry => mergedEntries.set(entry.id, entry));
+  commit({ ...state, sessions: [...mergedSessions.values()], entries: [...mergedEntries.values()] });
+}
+
+export function applyMembers(campaignId: string, members: Identity[]) {
+  commit({ ...state, members: { ...state.members, [campaignId]: members } });
+}
+
+export function setIdentity(campaignId: string, identity: Identity) {
+  commit({ ...state, identities: { ...state.identities, [campaignId]: identity } });
 }
 
 function activeSessionIn(source: SessionState, campaignId: string) {
@@ -188,14 +244,15 @@ export function addRoll(sessionId: string, speakerId: string, die: string, resul
   });
 }
 
-export function addNote(sessionId: string, speakerId: string, text: string, pinned: boolean) {
+export function addNote(sessionId: string, speakerId: string, text: string, focused: boolean) {
   if (!text.trim()) {
     return null;
   }
-  return appendEntry(sessionId, { type: 'note', speakerId, text, pinned });
+  return appendEntry(sessionId, { type: 'note', speakerId, text, pinned: focused });
 }
 
-export function togglePinEntry(entryId: string) {
+/** Focuses an entry at the table, or takes it off focus. */
+export function toggleFocusEntry(entryId: string) {
   const entry = state.entries.find(e => e.id === entryId);
   if (!entry) {
     return;
@@ -216,6 +273,11 @@ export function togglePinEntry(entryId: string) {
 
 export function useSessionState() {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+/** The latest save problem, or null when the last save worked. */
+export function useSaveError() {
+  return useSyncExternalStore(subscribeSaveError, () => saveError, () => saveError);
 }
 
 /** The running session for a campaign, or null when the table is not live. */
@@ -252,21 +314,44 @@ export type Speaker = {
   isDm: boolean;
 };
 
-/** Everyone who can speak at the table. Players are only listed for the sample party. */
+const playerTints = ['#7a5c1f', '#5f6b8a', '#8a4a5e', '#5c7a3a', '#4f5f4a', '#6f512b'];
+
+function tintFor(characterId: string) {
+  const hash = [...characterId].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return playerTints[hash % playerTints.length];
+}
+
+/** Everyone who can speak at the table: the DM, plus the players who have joined. */
 export function speakersFor(campaignId: string): Speaker[] {
+  const members = state.members[campaignId] ?? [];
   const players: Speaker[] =
-    campaignId === campaign.id
-      ? campaign.roster.map(player => ({
-          id: player.id,
-          name: player.name,
-          tint: player.tint,
+    members.length > 0
+      ? members.map(member => ({
+          id: member.characterId,
+          name: member.name,
+          tint: tintFor(member.characterId),
           isDm: false,
         }))
-      : [];
+      : campaignId === campaign.id
+        ? campaign.roster.map(player => ({
+            id: player.id,
+            name: player.name,
+            tint: player.tint,
+            isDm: false,
+          }))
+        : [];
   return [{ id: DM_SPEAKER_ID, name: 'Dungeon Master', tint: '#4f5f4a', isDm: true }, ...players];
 }
 
-/** The player this device plays as. */
-export function localPlayerId() {
-  return campaign.roster.find(player => player.isYou)?.id ?? campaign.roster[0]?.id ?? DM_SPEAKER_ID;
+/** The character this device plays as in a campaign. */
+export function identityFor(campaignId: string): Identity {
+  const saved = state.identities[campaignId];
+  if (saved) {
+    return saved;
+  }
+  if (campaignId === campaign.id) {
+    const me = campaign.roster.find(player => player.isYou) ?? campaign.roster[0];
+    return { characterId: me.id, name: me.name, meta: me.meta };
+  }
+  return { characterId: 'player', name: 'You', meta: '' };
 }

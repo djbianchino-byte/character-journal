@@ -2,7 +2,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { AddButton } from '../../../../components/AddButton';
 import { PaperCard } from '../../../../components/PaperCard';
+import { addNote, DM_SPEAKER_ID, useActiveSession } from '../../../../data/sessionStore';
 import { EntityImageEditor } from '../../../../components/EntityImageEditor';
 import { PaperScreen } from '../../../../components/PaperScreen';
 import { PinToggle } from '../../../../components/PinToggle';
@@ -62,6 +64,7 @@ type DetailProps = {
 function EntityDetail({ campaignId, entity, onTogglePin, onBack }: DetailProps) {
   const labels = entityFieldLabels[entity.kind];
   const kindLabel = entityKindLabels[entity.kind];
+  const activeSession = useActiveSession(campaignId);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(entity.title);
   const [subtitle, setSubtitle] = useState(entity.subtitle);
@@ -103,6 +106,23 @@ function EntityDetail({ campaignId, entity, onTogglePin, onBack }: DetailProps) 
       <View style={styles.pinRow}>
         <PinToggle pinned={entity.pinned} onToggle={onTogglePin} title={entity.title} />
       </View>
+
+      {activeSession ? (
+        <View style={styles.pinRow}>
+          <AddButton
+            label="Focus at the table"
+            primary
+            onPress={() =>
+              addNote(
+                activeSession.id,
+                DM_SPEAKER_ID,
+                entity.body ? `${entity.title}\n\n${entity.body}` : entity.title,
+                true,
+              )
+            }
+          />
+        </View>
+      ) : null}
 
       <PaperCard
         label={kindLabel}

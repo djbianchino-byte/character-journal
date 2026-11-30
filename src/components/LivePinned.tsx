@@ -20,17 +20,17 @@ export function LivePinned({ entries, speakers, onOpen }: Props) {
       <Pressable
         onPress={() => setOpen(current => !current)}
         accessibilityRole="button"
-        accessibilityLabel="Pinned items"
+        accessibilityLabel="Focused at the table"
         accessibilityState={{ expanded: open }}
         style={styles.head}
       >
-        <Text style={styles.label}>Pinned · {entries.length}</Text>
+        <Text style={styles.label}>Focused · {entries.length}</Text>
         <Text style={styles.chevron}>{open ? '▾' : '▸'}</Text>
       </Pressable>
 
       {open ? (
         entries.length === 0 ? (
-          <Text style={styles.empty}>Nothing is pinned yet.</Text>
+          <Text style={styles.empty}>Nothing is in focus yet.</Text>
         ) : (
           <ScrollView style={styles.list} nestedScrollEnabled>
             {entries.map(entry => {
@@ -40,7 +40,7 @@ export function LivePinned({ entries, speakers, onOpen }: Props) {
                   key={entry.id}
                   onPress={() => onOpen(entry.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Go to pinned ${entryKindLabel(entry)}`}
+                  accessibilityLabel={`Go to focused ${entryKindLabel(entry)}`}
                   style={({ pressed }) => [styles.row, pressed && styles.pressed]}
                 >
                   <Text style={styles.kind}>{entryKindLabel(entry)}{speaker ? ` · ${speaker.name}` : ''}</Text>

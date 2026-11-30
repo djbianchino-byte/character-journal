@@ -187,3 +187,35 @@ revoke all on function public.create_campaign(text, text, text) from public;
 revoke all on function public.join_campaign(text, text) from public;
 grant execute on function public.create_campaign(text, text, text) to authenticated;
 grant execute on function public.join_campaign(text, text) to authenticated;
+
+-- Update: players join with their character's name and details ----------------
+
+alter table public.memberships add column if not exists character_name text;
+alter table public.memberships add column if not exists character_meta text;
+
+drop function if exists public.join_campaign(text, text);
+
+create or replace function public.join_campaign(p_code text, p_character text, p_name text, p_meta text)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  cid text;
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in first';
+  end if;
+  select c.id into cid from public.campaigns c where c.code = upper(trim(p_code));
+  if cid is null then
+    raise exception 'No campaign has that code';
+  end if;
+  insert into public.memberships (campaign_id, user_id, role, character_id, character_name, character_meta)
+  values (cid, auth.uid(), 'player', p_character, p_name, p_meta)
+  on conflict (campaign_id, user_id) do update
+    set character_id = excluded.character_id,
+        character_name = excluded.character_name,
+        character_meta = excluded.character_meta;
+  return cid;
+end;
+$$;
+
+revoke all on function public.join_campaign(text, text, text, text) from public;
+grant execute on function public.join_campaign(text, text, text, text) to authenticated;
