@@ -20,7 +20,7 @@ import {
   type NextSession,
 } from '../../../data/campaignList';
 import { togglePin, useDm, type DmEntity, type EntityKind } from '../../../data/dmStore';
-import { startSession, useActiveSession } from '../../../data/sessionStore';
+import { startSession, useActiveSession, useArchivedSessionCount } from '../../../data/sessionStore';
 import { colors, fonts, radius } from '../../../theme';
 
 const quillIcon = require('../../../../assets/ui/icon-quill.png');
@@ -49,6 +49,7 @@ export default function DmCampaignScreen() {
   const item = campaigns.find(entry => entry.id === id);
   const dm = useDm(id);
   const activeSession = useActiveSession(id);
+  const archivedCount = useArchivedSessionCount(id);
   const [creating, setCreating] = useState(false);
   const [pinSheet, setPinSheet] = useState(false);
 
@@ -147,6 +148,20 @@ export default function DmCampaignScreen() {
       }
     >
       <NextSessionCard campaignId={campaignId} session={item.nextSession} live={activeSession !== null} />
+
+      <PaperCard style={styles.gap}>
+        <Pressable
+          onPress={() => router.push(`/dm/${campaignId}/archive` as never)}
+          accessibilityRole="button"
+          accessibilityLabel="Session archive"
+          style={styles.pinnedHead}
+        >
+          <View style={styles.pinnedTitle}>
+            <Text style={styles.pinnedLabel}>Session archive · {archivedCount}</Text>
+            <Text style={styles.chevron}>›</Text>
+          </View>
+        </Pressable>
+      </PaperCard>
 
       <View style={styles.gap}>
         <TabRow tabs={tabs} active={active} onChange={changeTab} />

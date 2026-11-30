@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { campaign } from '../data/campaign';
 import { attacks } from '../data/features';
-import { addEntity } from '../data/dmStore';
 import { addRoll, localPlayerId, useActiveSession } from '../data/sessionStore';
 import { useSheetFrame } from '../components/useSheetFrame';
 import { colors, fonts, radius } from '../theme';
@@ -54,7 +53,6 @@ export default function DiceScreen() {
   const [selected, setSelected] = useState('1d20');
   const [result, setResult] = useState<RollResult | null>(null);
   const [history, setHistory] = useState<string[]>([]);
-  const [savedRoll, setSavedRoll] = useState<RollResult | null>(null);
 
   function close() {
     if (router.canGoBack()) {
@@ -167,34 +165,6 @@ export default function DiceScreen() {
                 {result.rolls.length > 1 ? ` · ${result.rolls.join(' + ')}` : ''}
                 {result.modifier ? ` + ${result.modifier}` : ''}
               </Text>
-              <Pressable
-                onPress={() => {
-                  addEntity(
-                    campaign.id,
-                    {
-                      kind: 'event',
-                      title: `${result.dice} rolled ${result.total}`,
-                      subtitle: 'Dice roll',
-                      body: `Rolled ${result.rolls.join(' + ')}${result.modifier ? ` + ${result.modifier}` : ''} = ${result.total}.`,
-                    },
-                    true,
-                  );
-                  setSavedRoll(result);
-                }}
-                disabled={savedRoll === result}
-                accessibilityRole="button"
-                accessibilityLabel="Add roll to the story"
-                accessibilityState={{ disabled: savedRoll === result }}
-                style={({ pressed }) => [
-                  styles.addToStory,
-                  savedRoll === result && styles.addToStoryDone,
-                  pressed && savedRoll !== result && styles.pressed,
-                ]}
-              >
-                <Text style={styles.addToStoryText}>
-                  {savedRoll === result ? 'Added to story' : 'Add to story'}
-                </Text>
-              </Pressable>
             </View>
           </View>
         ) : (
@@ -385,25 +355,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
     color: colors.ink,
-  },
-  addToStory: {
-    alignSelf: 'flex-start',
-    marginTop: 6,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    backgroundColor: colors.green,
-  },
-  addToStoryDone: {
-    backgroundColor: colors.parchmentDeep,
-  },
-  addToStoryText: {
-    fontFamily: fonts.display,
-    fontSize: 13,
-    lineHeight: 16,
-    color: colors.goldLight,
   },
   pressed: {
     opacity: 0.8,

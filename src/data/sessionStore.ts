@@ -208,6 +208,14 @@ export function useSessionEntries(sessionId: string | null): Entry[] {
   return current.entries.filter(entry => entry.sessionId === sessionId);
 }
 
+/** Archived sessions for a campaign, newest first. */
+export function useArchivedSessions(campaignId: string): Session[] {
+  const current = useSessionState();
+  return current.sessions
+    .filter(s => s.campaignId === campaignId && s.status === 'archived')
+    .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
+}
+
 export function useArchivedSessionCount(campaignId: string) {
   const current = useSessionState();
   return current.sessions.filter(s => s.campaignId === campaignId && s.status === 'archived').length;

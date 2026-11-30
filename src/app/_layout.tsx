@@ -1,13 +1,21 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { hydrateSessions } from '../data/sessionStore';
 import { colors } from '../theme';
 
+/** Player sheet pages. A fresh web launch on one of these opens the campaign list instead. */
+const SHEET_PATHS = ['/character', '/journal', '/inventory', '/features', '/profile', '/abilities', '/dice'];
+
 export default function RootLayout() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const launched = useRef(false);
+
   const [fontsLoaded, fontError] = useFonts({
     'IM Fell English': require('../../assets/fonts/IMFellEnglish-Regular.ttf'),
     'IM Fell English Italic': require('../../assets/fonts/IMFellEnglish-Italic.ttf'),
@@ -21,6 +29,16 @@ export default function RootLayout() {
     // Restores an active session, its transcript and its start time after a refresh.
     hydrateSessions().finally(() => setSessionsReady(true));
   }, []);
+
+  useEffect(() => {
+    if (launched.current) {
+      return;
+    }
+    launched.current = true;
+    if (Platform.OS === 'web' && SHEET_PATHS.includes(pathname)) {
+      router.replace('/' as never);
+    }
+  }, [pathname, router]);
 
   if ((!fontsLoaded && !fontError) || !sessionsReady) {
     return null;
