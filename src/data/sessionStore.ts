@@ -5,7 +5,7 @@ import { campaign } from './campaign';
 import { readStorage, writeStorage } from './storage';
 
 export type SessionStatus = 'active' | 'archived';
-export type EntryType = 'speech' | 'roll' | 'note';
+export type EntryType = 'speech' | 'roll' | 'note' | 'lore';
 
 export type Session = {
   id: string;
@@ -33,6 +33,9 @@ export type Entry = {
   /** Focused at the table by the DM. */
   isPinned: boolean;
   pinnedAt: number | null;
+  /** For lore entries: the location, character, event or item this points at. */
+  refId: string | null;
+  refKind: string | null;
 };
 
 /** The character a device plays as in one campaign. */
@@ -203,7 +206,15 @@ export function endSession(sessionId: string): boolean {
 
 function appendEntry(
   sessionId: string,
-  input: { type: EntryType; speakerId: string; text: string; rollData?: RollData; pinned?: boolean },
+  input: {
+    type: EntryType;
+    speakerId: string;
+    text: string;
+    rollData?: RollData;
+    pinned?: boolean;
+    refId?: string;
+    refKind?: string;
+  },
 ): Entry | null {
   const session = state.sessions.find(s => s.id === sessionId);
   // Archived sessions are read-only.
@@ -222,6 +233,8 @@ function appendEntry(
     timestamp: now,
     isPinned: pinned,
     pinnedAt: pinned ? now : null,
+    refId: input.refId ?? null,
+    refKind: input.refKind ?? null,
   };
   commit({ ...state, entries: [...state.entries, entry] });
   upload(() => pushEntry(entry, session.campaignId));
@@ -250,6 +263,35 @@ export function addNote(sessionId: string, speakerId: string, text: string, focu
   }
   return appendEntry(sessionId, { type: 'note', speakerId, text, pinned: focused });
 }
+
+/**
+ * Focuses a lore entity (location, character, event or item) at the table. Focusing the
+ * same entity again reuses its entry, so the focused list never gets duplicates.
+ */
+export function focusLore(sessionId: string, entity: { id: string; kind: string; title: string }) {
+  const session = state.sessions.find(s => s.id === sessionId);
+  if (!session || session.status !== 'active') {
+    return;
+  }
+  const existing = state.entries.find(
+    e => e.sessionId === sessionId && e.type === 'lore' && e.refId === entity.id,
+  );
+  if (existing) {
+    if (!existing.isPinned) {
+      toggleFocusEntry(existing.id);
+    }
+    return;
+  }
+  appendEntry(sessionId, {
+    type: 'lore',
+    speakerId: DM_SPEAKER_ID,
+    text: entity.title,
+    pinned: true,
+    refId: entity.id,
+    refKind: entity.kind,
+  });
+}
+
 
 /** Focuses an entry at the table, or takes it off focus. */
 export function toggleFocusEntry(entryId: string) {

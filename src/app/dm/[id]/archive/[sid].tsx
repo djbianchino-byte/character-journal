@@ -64,7 +64,7 @@ export default function ArchivedSessionScreen() {
           <LivePinned
             entries={pinned}
             speakers={speakers}
-            onOpen={entryId => transcriptRef.current?.scrollTo(entryId)}
+            onOpen={entry => transcriptRef.current?.scrollTo(entry.id)}
           />
         </View>
 

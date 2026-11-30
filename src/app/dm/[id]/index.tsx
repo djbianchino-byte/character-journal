@@ -160,7 +160,9 @@ export default function DmCampaignScreen() {
         </PaperCard>
       ) : null}
 
-      <NextSessionCard campaignId={campaignId} session={item.nextSession} live={activeSession !== null} />
+      {activeSession ? null : (
+        <NextSessionCard campaignId={campaignId} session={item.nextSession} live={false} />
+      )}
 
       {sync.error ? (
         <PaperCard style={styles.gap}>

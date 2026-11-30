@@ -22,20 +22,23 @@ type Props = {
   ref?: Ref<TranscriptHandle>;
   entries: Entry[];
   speakers: Speaker[];
+  /** The DM can focus messages by holding them down. */
   isDm: boolean;
   onTogglePin: (entryId: string) => void;
+  /** Opens the location, character, event or item a lore entry points at. */
+  onOpenLore?: (entry: Entry) => void;
   interim?: Interim | null;
 };
 
 /** How close to the newest entry counts as "following" the conversation. */
 const FOLLOW_THRESHOLD = 60;
 
-export function LiveTranscript({ ref, entries, speakers, isDm, onTogglePin, interim }: Props) {
-  const interimSpeaker = interim ? speakers.find(candidate => candidate.id === interim.speakerId) : undefined;
+export function LiveTranscript({ ref, entries, speakers, isDm, onTogglePin, onOpenLore, interim }: Props) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const positions = useRef(new Map<string, number>());
   const following = useRef(true);
   const [showJump, setShowJump] = useState(false);
+  const interimSpeaker = interim ? speakers.find(candidate => candidate.id === interim.speakerId) : undefined;
 
   useImperativeHandle(ref, () => ({
     scrollTo(entryId) {
@@ -95,8 +98,9 @@ export function LiveTranscript({ ref, entries, speakers, isDm, onTogglePin, inte
                 name={speaker?.name ?? 'Unknown'}
                 tint={speaker?.tint ?? colors.muted}
                 isDmSpeaker={speaker?.isDm ?? false}
-                canPin={isDm}
-                onTogglePin={() => onTogglePin(entry.id)}
+                canFocus={isDm}
+                onToggleFocus={() => onTogglePin(entry.id)}
+                onOpenLore={onOpenLore ? () => onOpenLore(entry) : undefined}
               />
             </View>
           );
@@ -104,9 +108,7 @@ export function LiveTranscript({ ref, entries, speakers, isDm, onTogglePin, inte
 
         {interim ? (
           <View style={[styles.interim, interimSpeaker?.isDm ? styles.interimDm : styles.interimPlayer]}>
-            <Text style={styles.interimName}>
-              {interimSpeaker?.name ?? 'Someone'} · listening
-            </Text>
+            <Text style={styles.interimName}>{interimSpeaker?.name ?? 'Someone'} · listening</Text>
             <Text style={styles.interimText}>{interim.text}</Text>
           </View>
         ) : null}
@@ -131,26 +133,49 @@ type ItemProps = {
   name: string;
   tint: string;
   isDmSpeaker: boolean;
-  canPin: boolean;
-  onTogglePin: () => void;
+  canFocus: boolean;
+  onToggleFocus: () => void;
+  onOpenLore?: () => void;
 };
 
-function EntryItem({ entry, name, tint, isDmSpeaker, canPin, onTogglePin }: ItemProps) {
-  const pinControl = canPin ? (
-    <Pressable
-      onPress={onTogglePin}
-      hitSlop={8}
-      accessibilityRole="button"
-      accessibilityLabel={`${entry.isPinned ? 'Take off focus' : 'Focus on this entry'}`}
-    >
-      <Text style={styles.pinAction}>{entry.isPinned ? 'Unfocus' : 'Focus'}</Text>
-    </Pressable>
-  ) : null;
+function EntryItem({ entry, name, tint, isDmSpeaker, canFocus, onToggleFocus, onOpenLore }: ItemProps) {
+  // Holding a message focuses it for the table. Focused messages stay where they happened.
+  const focusGesture = canFocus
+    ? { onLongPress: onToggleFocus, delayLongPress: 350 }
+    : {};
+  const focusHint = canFocus
+    ? entry.isPinned
+      ? 'Hold to take off focus'
+      : 'Hold to focus'
+    : undefined;
+
+  if (entry.type === 'lore') {
+    return (
+      <Pressable
+        onPress={onOpenLore}
+        disabled={!onOpenLore}
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${entry.text}`}
+        style={({ pressed }) => [styles.lore, pressed && styles.pressed]}
+      >
+        <View style={styles.bubbleHead}>
+          <Text style={styles.loreKind}>Lore · {entry.refKind ?? 'entry'}</Text>
+          <Text style={styles.focusedTag}>Focused</Text>
+        </View>
+        <Text style={styles.loreTitle}>{entry.text}</Text>
+        <Text style={styles.loreHint}>Tap to open</Text>
+      </Pressable>
+    );
+  }
 
   if (entry.type === 'roll' && entry.rollData) {
     const die = entry.rollData.die.replace(/^1d/, 'd');
     return (
-      <View style={[styles.roll, entry.isPinned && styles.pinned]}>
+      <Pressable
+        {...focusGesture}
+        accessibilityHint={focusHint}
+        style={[styles.roll, entry.isPinned && styles.focused]}
+      >
         <View style={styles.rollHead}>
           <Text style={styles.rollLabel}>Dice roll</Text>
           <Text style={styles.time}>{formatClock(entry.timestamp)}</Text>
@@ -161,42 +186,36 @@ function EntryItem({ entry, name, tint, isDmSpeaker, canPin, onTogglePin }: Item
           </Text>
           <Text style={styles.rollResult}>{entry.rollData.result}</Text>
         </View>
-        <View style={styles.rollFoot}>
-          {entry.isPinned ? <Text style={styles.pinnedTag}>Focused</Text> : <View />}
-          {pinControl}
-        </View>
-      </View>
+        {entry.isPinned ? <Text style={styles.focusedTag}>Focused</Text> : null}
+      </Pressable>
     );
   }
 
   const isNote = entry.type === 'note';
   const onGreen = isDmSpeaker;
   return (
-    <View
+    <Pressable
+      {...focusGesture}
+      accessibilityHint={focusHint}
       style={[
         styles.bubble,
         onGreen ? styles.bubbleDm : styles.bubblePlayer,
         isNote && styles.bubbleNote,
-        entry.isPinned && styles.pinned,
+        entry.isPinned && styles.focused,
       ]}
     >
       <View style={styles.bubbleHead}>
         <View style={styles.speakerRow}>
           {isDmSpeaker ? null : <View style={[styles.dot, { backgroundColor: tint }]} />}
-          <Text style={[styles.speaker, onGreen && styles.onGreen]}>
-            {isNote ? `Note · ${name}` : name}
-          </Text>
+          <Text style={[styles.speaker, onGreen && styles.onGreen]}>{isNote ? `Note · ${name}` : name}</Text>
         </View>
         <Text style={[styles.time, onGreen && styles.onGreenSoft]}>{formatClock(entry.timestamp)}</Text>
       </View>
       <Text style={[styles.text, onGreen && styles.onGreen]}>{entry.text}</Text>
-      {entry.isPinned || canPin ? (
-        <View style={styles.bubbleFoot}>
-          {entry.isPinned ? <Text style={[styles.pinnedTag, onGreen && styles.onGreenSoft]}>Focused</Text> : <View />}
-          {pinControl}
-        </View>
+      {entry.isPinned ? (
+        <Text style={[styles.focusedTag, onGreen && styles.onGreenSoft]}>Focused</Text>
       ) : null}
-    </View>
+    </Pressable>
   );
 }
 
@@ -277,36 +296,24 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: colors.ink,
   },
-  bubbleFoot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 2,
-  },
   onGreen: {
     color: colors.cream,
   },
   onGreenSoft: {
     color: colors.goldLight,
   },
-  pinned: {
+  focused: {
     borderWidth: 2,
     borderColor: colors.goldDark,
     backgroundColor: colors.gold,
   },
-  pinnedTag: {
+  focusedTag: {
     fontFamily: fonts.body,
     fontSize: 9.5,
     lineHeight: 12,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     color: colors.ink,
-  },
-  pinAction: {
-    fontFamily: fonts.display,
-    fontSize: 14,
-    lineHeight: 17,
-    color: colors.green,
   },
   roll: {
     alignSelf: 'center',
@@ -351,30 +358,35 @@ const styles = StyleSheet.create({
     lineHeight: 33,
     color: colors.ink,
   },
-  rollFoot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  jump: {
-    position: 'absolute',
-    alignSelf: 'center',
-    bottom: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 999,
+  lore: {
+    alignSelf: 'stretch',
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.cardSolid,
+    borderRadius: 6,
+    backgroundColor: colors.parchmentLight,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 4,
   },
-  jumpText: {
+  loreKind: {
+    fontFamily: fonts.body,
+    fontSize: 9.5,
+    lineHeight: 12,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: colors.muted,
+  },
+  loreTitle: {
     fontFamily: fonts.display,
-    fontSize: 14,
-    lineHeight: 17,
+    fontSize: 19,
+    lineHeight: 22,
     color: colors.ink,
   },
-  pressed: {
-    opacity: 0.75,
+  loreHint: {
+    fontFamily: fonts.displayItalic,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.muted,
   },
   interim: {
     maxWidth: '84%',
@@ -407,5 +419,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: colors.inkSoft,
+  },
+  jump: {
+    position: 'absolute',
+    alignSelf: 'center',
+    bottom: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cardSolid,
+  },
+  jumpText: {
+    fontFamily: fonts.display,
+    fontSize: 14,
+    lineHeight: 17,
+    color: colors.ink,
+  },
+  pressed: {
+    opacity: 0.75,
   },
 });

@@ -8,10 +8,10 @@ import { colors, fonts } from '../theme';
 type Props = {
   entries: Entry[];
   speakers: Speaker[];
-  onOpen: (entryId: string) => void;
+  onOpen: (entry: Entry) => void;
 };
 
-/** Collapsed by default. Every player can open it and tap an item to jump to it in the transcript. */
+/** Collapsed by default. Tapping a focused message jumps to it. Tapping focused lore opens it. */
 export function LivePinned({ entries, speakers, onOpen }: Props) {
   const [open, setOpen] = useState(false);
 
@@ -38,12 +38,15 @@ export function LivePinned({ entries, speakers, onOpen }: Props) {
               return (
                 <Pressable
                   key={entry.id}
-                  onPress={() => onOpen(entry.id)}
+                  onPress={() => onOpen(entry)}
                   accessibilityRole="button"
                   accessibilityLabel={`Go to focused ${entryKindLabel(entry)}`}
                   style={({ pressed }) => [styles.row, pressed && styles.pressed]}
                 >
-                  <Text style={styles.kind}>{entryKindLabel(entry)}{speaker ? ` · ${speaker.name}` : ''}</Text>
+                  <Text style={styles.kind}>
+                    {entryKindLabel(entry)}
+                    {speaker && entry.type !== 'lore' ? ` · ${speaker.name}` : ''}
+                  </Text>
                   <Text style={styles.preview} numberOfLines={2}>
                     {previewOf(entry)}
                   </Text>

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AddButton } from '../../../../components/AddButton';
 import { PaperCard } from '../../../../components/PaperCard';
-import { addNote, DM_SPEAKER_ID, useActiveSession } from '../../../../data/sessionStore';
+import { focusLore, useActiveSession, useSessionEntries } from '../../../../data/sessionStore';
 import { EntityImageEditor } from '../../../../components/EntityImageEditor';
 import { PaperScreen } from '../../../../components/PaperScreen';
 import { PinToggle } from '../../../../components/PinToggle';
@@ -66,6 +66,10 @@ function EntityDetail({ campaignId, entity, onTogglePin, onBack }: DetailProps) 
   const kindLabel = entityKindLabels[entity.kind];
   const router = useRouter();
   const activeSession = useActiveSession(campaignId);
+  const sessionEntries = useSessionEntries(activeSession?.id ?? null);
+  const alreadyFocused = sessionEntries.some(
+    item => item.type === 'lore' && item.refId === entity.id && item.isPinned,
+  );
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(entity.title);
   const [subtitle, setSubtitle] = useState(entity.subtitle);
@@ -111,15 +115,12 @@ function EntityDetail({ campaignId, entity, onTogglePin, onBack }: DetailProps) 
       {activeSession ? (
         <View style={styles.focusRow}>
           <AddButton
-            label="Focus at the table"
+            label={alreadyFocused ? 'Back to the table' : 'Focus at the table'}
             primary
             onPress={() => {
-              addNote(
-                activeSession.id,
-                DM_SPEAKER_ID,
-                entity.body ? `${entity.title}\n\n${entity.body}` : entity.title,
-                true,
-              );
+              if (!alreadyFocused) {
+                focusLore(activeSession.id, entity);
+              }
               router.push(`/live/${campaignId}?as=dm` as never);
             }}
           />

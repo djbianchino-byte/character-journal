@@ -9,6 +9,8 @@ export function entryKindLabel(entry: Entry) {
       return 'Dice roll';
     case 'note':
       return 'Note';
+    case 'lore':
+      return entry.refKind ? `Lore · ${entry.refKind}` : 'Lore';
     default:
       return 'Speech';
   }

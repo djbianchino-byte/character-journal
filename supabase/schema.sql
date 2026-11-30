@@ -221,3 +221,12 @@ revoke all on function public.join_campaign(text, text, text, text) from public;
 grant execute on function public.join_campaign(text, text, text, text) to authenticated;
 
 notify pgrst, 'reload schema';
+
+-- Update: lore focus entries point at a location, character, event or item ---
+
+alter table public.entries add column if not exists ref_id text;
+alter table public.entries add column if not exists ref_kind text;
+alter table public.entries drop constraint if exists entries_type_check;
+alter table public.entries add constraint entries_type_check check (type in ('speech', 'roll', 'note', 'lore'));
+
+notify pgrst, 'reload schema';

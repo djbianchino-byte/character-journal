@@ -14,13 +14,15 @@ type EntryRow = {
   session_id: string;
   campaign_id: string;
   speaker_id: string;
-  type: 'speech' | 'roll' | 'note';
+  type: 'speech' | 'roll' | 'note' | 'lore';
   text: string;
   roll_die: string | null;
   roll_result: number | null;
   timestamp_ms: number;
   is_pinned: boolean;
   pinned_at_ms: number | null;
+  ref_id: string | null;
+  ref_kind: string | null;
 };
 
 const DUPLICATE = '23505';
@@ -46,6 +48,8 @@ function toEntry(row: EntryRow): Entry {
     timestamp: Number(row.timestamp_ms),
     isPinned: row.is_pinned,
     pinnedAt: row.pinned_at_ms !== null ? Number(row.pinned_at_ms) : null,
+    refId: row.ref_id ?? null,
+    refKind: row.ref_kind ?? null,
   };
 }
 
@@ -153,6 +157,8 @@ export async function pushEntry(entry: Entry, campaignId: string) {
     timestamp_ms: entry.timestamp,
     is_pinned: entry.isPinned,
     pinned_at_ms: entry.pinnedAt,
+    ref_id: entry.refId,
+    ref_kind: entry.refKind,
   });
   if (error) {
     throw error;
