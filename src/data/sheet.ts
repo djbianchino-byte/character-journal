@@ -13,6 +13,8 @@ import {
 } from './creation';
 import { setAbilityScores } from './abilitiesStore';
 import { updateProfile } from './profileStore';
+import { replaceLore } from './loreStore';
+import { resetBackstory } from './backstoryStore';
 
 function initialsOf(name: string) {
   const letters = name
@@ -103,4 +105,21 @@ export function resetCharacterSheet() {
     level: 1,
     playedBy: creation.playerName.trim() || 'You',
   });
+
+  // The example backstory belongs to Ser Garyth only. A new character starts from its own answers.
+  replaceLore({
+    physicalDescription: creation.appearance,
+    age: '',
+    height: '',
+    weight: '',
+    eyes: '',
+    hair: '',
+    skin: '',
+    personalityTraits: creation.personality,
+    ideals: '',
+    flaws: '',
+    earlyLife: creation.backstory,
+    theBlight: '',
+  });
+  resetBackstory();
 }

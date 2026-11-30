@@ -45,7 +45,7 @@ export default function JournalScreen() {
   return (
     <SheetScaffold active="journal" journalSection={current}>
       <View style={styles.intro}>
-        <Kicker>The journal of Ser Garyth</Kicker>
+        <Kicker>The journal of {profile.name}</Kicker>
         <Text style={styles.title}>{campaign.title}</Text>
       </View>
 

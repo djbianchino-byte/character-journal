@@ -158,7 +158,6 @@ function ClassStep({ creation, update }: StepProps) {
         <Choice
           key={cls.id}
           title={cls.name}
-          detail={`Hit die d${cls.hitDie} · Primary ${cls.primary} · Saves ${cls.saves.join(', ')}`}
           selected={creation.classId === cls.id}
           onPress={() => update({ classId: cls.id, classSkills: [] })}
         />
@@ -527,7 +526,7 @@ function Choice({ title, detail, selected, onPress }: ChoiceProps) {
     >
       <View style={styles.choiceBody}>
         <Text style={styles.choiceTitle}>{title}</Text>
-        {detail ? <Text style={styles.choiceDetail}>{detail}</Text> : null}
+        {detail ? <Text style={styles.choiceDetail} numberOfLines={1}>{detail}</Text> : null}
       </View>
       {selected ? <Text style={styles.tick}>✓</Text> : null}
     </Pressable>
@@ -607,10 +606,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    minHeight: 44,
-    paddingVertical: 8,
+    minHeight: 36,
+    paddingVertical: 5,
     paddingHorizontal: 10,
-    marginBottom: 6,
+    marginBottom: 4,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: radius.card,
@@ -626,8 +625,8 @@ const styles = StyleSheet.create({
   },
   choiceTitle: {
     fontFamily: fonts.display,
-    fontSize: 18,
-    lineHeight: 21,
+    fontSize: 16,
+    lineHeight: 19,
     color: colors.ink,
   },
   choiceDetail: {

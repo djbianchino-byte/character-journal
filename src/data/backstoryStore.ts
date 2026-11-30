@@ -34,6 +34,11 @@ function emit(next: BackstoryState) {
   listeners.forEach(listener => listener());
 }
 
+/** Clears the player's text boxes and pinned relationships, e.g. for a new character. */
+export function resetBackstory(relationshipIds: string[] = []) {
+  emit({ boxes: [], relationshipIds });
+}
+
 /** Adds an empty text box to the backstory. Returns its id. */
 export function addBackstoryBox() {
   const id = `box-${Date.now()}`;

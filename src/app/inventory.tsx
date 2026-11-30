@@ -15,6 +15,7 @@ import {
   type InventoryEntry,
   type ItemType,
 } from '../data/inventoryStore';
+import { useProfile } from '../data/profileStore';
 import { colors, fonts } from '../theme';
 
 const quillIcon = require('../../assets/ui/icon-quill.png');
@@ -25,6 +26,7 @@ const groups: { label: string; types: ItemType[] }[] = [
 ];
 
 export default function InventoryScreen() {
+  const profile = useProfile();
   const { items, coins } = useInventory();
   const [adding, setAdding] = useState(false);
 
@@ -34,7 +36,7 @@ export default function InventoryScreen() {
     <SheetScaffold active="inventory">
       <View style={styles.intro}>
         <Kicker>Pack &amp; kit</Kicker>
-        <Text style={styles.title}>What Garyth carries</Text>
+        <Text style={styles.title}>What {profile.name} carries</Text>
         <Text style={styles.subtitle}>Weapons, supplies, and the small things worth keeping.</Text>
       </View>
 

@@ -24,6 +24,12 @@ export function updateLore(patch: Partial<LoreFields>) {
   listeners.forEach(listener => listener());
 }
 
+/** Replaces every backstory field, e.g. with the answers from a new character's creation. */
+export function replaceLore(next: LoreFields) {
+  lore = next;
+  listeners.forEach(listener => listener());
+}
+
 export function useLore() {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }

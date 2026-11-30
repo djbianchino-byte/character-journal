@@ -315,7 +315,7 @@ export function BackstorySection() {
       ))}
 
       <View style={styles.gap}>
-        <AddButton label="+ Add text box" onPress={() => addBackstoryBox()} />
+        <AddButton label="+ add life event" onPress={() => addBackstoryBox()} />
       </View>
 
       <PaperCard label="Relationships" style={styles.gap}>
